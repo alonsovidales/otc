@@ -273,4 +273,14 @@ struct PhotoSourcesTests {
         #expect(PhotoSync.accessStep(limited: false, full: true, wasLimited: true, floorKnown: true) == .catchUp)
         #expect(PhotoSync.accessStep(limited: false, full: true, wasLimited: true, floorKnown: false) == .askAgain)
     }
+
+    @Test func albumsBecomeFolders() {
+        let b = "/ios/d/"
+        #expect(PhotoSources.syncDir(base: b, album: "Holiday 2024") == "/ios/d/Holiday 2024/")
+        #expect(PhotoSources.syncDir(base: b, album: "A/B") == "/ios/d/A_B/")
+        #expect(PhotoSources.syncDir(base: b, album: "..") == b)
+        #expect(PhotoSources.syncDir(base: b, album: "  ") == b)
+        #expect(PhotoSources.syncDir(base: b, album: nil) == b)
+        #expect(PhotoSources.oneOffs([PhotoSources.folders], floor: Date.distantPast) == [.since(nil)])
+    }
 }

@@ -58,6 +58,48 @@ enum PhotoSources {
     /// the watermark.
     static let videos = "videos"
 
+    /// Queued once for a phone that synced before albums became folders
+    /// (PhotoSync.State.foldersQueued): every asset since the floor is linked
+    /// at its album's folder and its flat copy deleted. Read as the catch-up.
+    static let folders = "folders"
+
+    /// Pure: the device folder under `base` ("/ios/<id>/") an asset syncs to,
+    /// named after its album (`albumFolder`); none is `base` itself, as before.
+    static func syncDir(base: String, album: String?) -> String {
+        guard let album, let name = folderName(album) else { return base }
+        return "\(base)\(name)/"
+    }
+
+    /// Pure: an album's title as one folder name; nil when nothing is left
+    /// of it (empty, ".", ".."). "/" and NUL can't be in a name.
+    static func folderName(_ title: String) -> String? {
+        let name = title.replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "\0", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty || name == "." || name == ".." ? nil : name
+    }
+
+    /// The first of the user's albums (by title, as the Folders list) that
+    /// holds each of `ids`: a photo in several albums goes to one folder.
+    /// Reads PhotoKit: call it off the main thread.
+    static func albumFolders(of ids: Set<String>) -> [String: String] {
+        guard !ids.isEmpty else { return [:] }
+        var albums: [(id: String, title: String, collection: PHAssetCollection)] = []
+        PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: nil).enumerateObjects { c, _, _ in
+            albums.append((c.localIdentifier, c.localizedTitle ?? "", c))
+        }
+        albums.sort {
+            let order = $0.title.localizedStandardCompare($1.title)
+            return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+        }
+        var out: [String: String] = [:]
+        for a in albums where folderName(a.title) != nil {
+            PHAsset.fetchAssets(in: a.collection, options: nil).enumerateObjects { asset, _, _ in
+                if ids.contains(asset.localIdentifier), out[asset.localIdentifier] == nil { out[asset.localIdentifier] = a.title }
+            }
+        }
+        return out
+    }
+
     /// The size over which earlier versions gave an asset up.
     static let oldCeiling: Int64 = 1 << 30
 
@@ -188,7 +230,7 @@ enum PhotoSources {
     /// Date.distantPast, "everything", is the whole library.
     static func oneOffs(_ taken: [String], floor: Date?) -> [OneOff] {
         taken.compactMap { entry in
-            guard entry == catchUp || entry == large || entry == videos else { return .album(entry) }
+            guard entry == catchUp || entry == large || entry == videos || entry == folders else { return .album(entry) }
             guard let floor else { return nil }
             let since = floor == .distantPast ? nil : floor
             switch entry {
