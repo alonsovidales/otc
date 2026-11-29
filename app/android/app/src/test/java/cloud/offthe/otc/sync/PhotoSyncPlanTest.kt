@@ -110,6 +110,19 @@ class PhotoSyncPlanTest {
         assertEquals(library.map { it.id }, oneOff(Library(library), setOf(PhotoSync.CATCH_UP), floor = 0))
     }
 
+    /** The one-time move to folders (#214): everything from the floor like the catch-up, never read as a BUCKET_ID, none with no floor, done once finished. */
+    @Test fun theFoldersPassFollowsTheFloor() {
+        val lib = Library(library)
+        assertEquals(listOf(2L, 4L, 7L), oneOff(lib, setOf(PhotoSync.FOLDERS), floor = 1_000))
+        assertEquals(listOf(1_000L to null), lib.calls)
+        val none = Library(library)
+        assertTrue(oneOff(none, setOf(PhotoSync.FOLDERS), floor = null).isEmpty())
+        assertTrue(none.calls.isEmpty())
+        val stored = setOf(PhotoSync.FOLDERS)
+        assertEquals(emptySet<String>(), PhotoSync.afterPass(stored, stored, finished = true))
+        assertEquals(stored, PhotoSync.afterPass(stored, stored, finished = false))
+    }
+
     /**
      * Include videos turned back on: every video since the owner's starting
      * point, as the catch-up - the whole library after Sync All, from the

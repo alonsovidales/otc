@@ -979,7 +979,16 @@ final class PhotoSync: NSObject {
                 state.largeQueued = true
             }
         }
+        // Albums as folders: once, for a phone that synced flat before; a
+        // first sync has no flat copies.
+        ifLive(gen, epoch: epoch) {
+            if !state.foldersQueued {
+                if !AssetSyncCache.shared.isEmpty { state.queueBackfill(PhotoSources.folders) }
+                state.foldersQueued = true
+            }
+        }
         let taken = state.backfill
+        let movingToFolders = taken.contains(PhotoSources.folders)
         var oneOff: [PHAsset] = []
         // The large pass's videos are found on the device by the folder's
         // listing (synced earlier, with no hash recorded), never read.
@@ -1019,6 +1028,9 @@ final class PhotoSync: NSObject {
         }
 
         let targetPath = "/ios/\(secrets.deviceId)/"
+        // The device folder of each asset: its album's name.
+        let albumOf = PhotoSources.albumFolders(of: Set(assets.map(\.localIdentifier)))
+        func dirOf(_ id: String) -> String { PhotoSources.syncDir(base: targetPath, album: albumOf[id]) }
         // Get a list of all the files for the target path - only for a big
         // run, or a phone that has synced nothing yet (IOS-09,
         // needsListing). Every library change and every return to the
@@ -1030,17 +1042,19 @@ final class PhotoSync: NSObject {
         // this asset from another one that had the same name.
         var knownFiles: [String: (hash: String, created: Date?)] = [:]
         if listForLarge || Self.needsListing(assets: assets.count, cacheEmpty: AssetSyncCache.shared.isEmpty) {
-            let resp = try await ws.request { env in
-                var list = Msg_ListFiles()
-                list.path = targetPath
-                env.payload = .reqListFiles(list)
-            }
-            if case .respListOfFiles = resp.payload {
-                resp.respListOfFiles.files.forEach {
-                    knownFiles[$0.path] = ($0.hash, $0.hasCreated ? $0.created.date : nil)
+            for dir in Set(assets.map { dirOf($0.localIdentifier) }).union([targetPath]).sorted() {
+                let resp = try await ws.request { env in
+                    var list = Msg_ListFiles()
+                    list.path = dir
+                    env.payload = .reqListFiles(list)
                 }
-            } else if resp.error {
-                print("Upload listing the files:", resp.errorMessage)
+                if case .respListOfFiles = resp.payload {
+                    resp.respListOfFiles.files.forEach {
+                        knownFiles[$0.path] = ($0.hash, $0.hasCreated ? $0.created.date : nil)
+                    }
+                } else if resp.error {
+                    print("Upload listing the files:", resp.errorMessage)
+                }
             }
         }
 
@@ -1153,8 +1167,9 @@ final class PhotoSync: NSObject {
                                 throw NSError(domain: "PhotoExport", code: -10, userInfo: [NSLocalizedDescriptionKey: "No asset resource"]) // i18n-ignore: an internal error of the photo export, logged by the sync (a detail after a translated sentence at most)
                             }
                             let cleanName = rawName.replacingOccurrences(of: "/", with: "_")
-                            let basePath = "\(targetPath)\(cleanName)"
-                            let altPath = "\(targetPath)\(Self.remoteName(cleanName, localIdentifier: id, alt: true))"
+                            let dir = PhotoSources.syncDir(base: targetPath, album: albumOf[id])
+                            let basePath = "\(dir)\(cleanName)"
+                            let altPath = "\(dir)\(Self.remoteName(cleanName, localIdentifier: id, alt: true))"
                             var path = basePath
 
                             if let listed = knownFiles[basePath], Self.sameCreation(listed.created, asset.creationDate) {
@@ -1339,6 +1354,19 @@ final class PhotoSync: NSObject {
                             // branch and was silently unobserved.
                             if case .respFile = resp.payload {
                                 self.ifLive(gen) { AssetSyncCache.shared.record(localIdentifier: asset.localIdentifier, hash: hash) }
+                                // The move to folders: the old flat copy goes,
+                                // only if the device holds this very hash
+                                // there (DelFile.hash); best effort.
+                                if movingToFolders && dir != targetPath {
+                                    for flat in ["\(targetPath)\(cleanName)", "\(targetPath)\(Self.remoteName(cleanName, localIdentifier: id, alt: true))"] where flat != path {
+                                        _ = try? await ws.request { env in
+                                            var d = Msg_DelFile()
+                                            d.path = flat
+                                            d.hash = hash
+                                            env.payload = .reqDelFile(d)
+                                        }
+                                    }
+                                }
                                 return .done(id)
                             }
                             if ErrorCodes.isStorageFull(code: resp.errorCode) { return .full(id, resp.errorMessage) }
@@ -1546,6 +1574,12 @@ extension PhotoSync {
         var changeToken: Data? {
             get { defaults.data(forKey: Self.changeTokenKey) }
             nonmutating set { defaults.set(newValue, forKey: Self.changeTokenKey) }
+        }
+
+        /// The `folders` one-off pass has been decided on (queued or not needed).
+        var foldersQueued: Bool {
+            get { defaults.bool(forKey: "foldersLaidOut") }
+            nonmutating set { defaults.set(newValue, forKey: "foldersLaidOut") }
         }
 
         /// Issue #210: the `large` one-off pass has been queued.
