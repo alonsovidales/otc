@@ -1190,6 +1190,30 @@ fun S.appPhotosViewerLowRes(): UiText =
 fun S.appPhotosViewerMoreInfo(): UiText =
     UiText.Res(R.string.app_photos_viewer_more_info)
 
+/** "Add a note": Button in the Info panel of the photo and video viewer, shown when the photo or video has no note yet: opens a text field to write one (app.photos.viewer.note_placeholder), with Save and Cancel. A note is a few words of the user's own about the photo or video (who is in it, what it was), which they can later search for. */
+fun S.appPhotosViewerNoteAdd(): UiText =
+    UiText.Res(R.string.app_photos_viewer_note_add)
+
+/** "Edit": Button beside the heading Note (app.photos.viewer.note_title) in the viewer's Info panel: opens the note in a text field to change it, with Save and Cancel. Saving it empty removes the note. */
+fun S.appPhotosViewerNoteEdit(): UiText =
+    UiText.Res(R.string.app_photos_viewer_note_edit)
+
+/** "Couldn't save the note. Try again.": Error under the note's text field in the viewer's Info panel when the device didn't save the note. What the user wrote stays in the field. A device that refuses says why in its own words instead. */
+fun S.appPhotosViewerNoteFailed(): UiText =
+    UiText.Res(R.string.app_photos_viewer_note_failed)
+
+/** "Only you can see this note. Search for its words in Images to find it again.": Small text under the text field where the user writes the note of a photo or video. The note is private to the user (people a collection is shared with never see it), and the search in Images (the section's name) finds the photo or video by the words of its note. "It" is the photo or video, worded to fit either. */
+fun S.appPhotosViewerNoteHint(): UiText =
+    UiText.Res(R.string.app_photos_viewer_note_hint)
+
+/** "Write a note…": Placeholder of the text field where the user writes the note of a photo or video (the viewer's Info panel, after Add a note or Edit). Also the field's screen-reader name. */
+fun S.appPhotosViewerNotePlaceholder(): UiText =
+    UiText.Res(R.string.app_photos_viewer_note_placeholder)
+
+/** "Note": Heading of a block in the Info panel of the photo and video viewer (the photo or video open full screen), the first one: the note the user wrote on this photo or video, shown under it, with an Edit button (app.photos.viewer.note_edit); without a note the block is only the button Add a note (app.photos.viewer.note_add). The same note is shown under the photo while the viewer is open. */
+fun S.appPhotosViewerNoteTitle(): UiText =
+    UiText.Res(R.string.app_photos_viewer_note_title)
+
 /** "{count} copies" (one: "{count} copies"): Beside the heading app.photos.viewer.paths_title (Stored at) in the photo and video viewer's Info, when the device holds the photo or video at more than one path: how many copies there are, this one included - one per path listed under the heading, the copies the delete question counts (app.photos.copies.single_text). {count} is always 2 or more, so both forms are the plural. The web app says the same (web.images.viewer.paths_copies). */
 fun S.appPhotosViewerPathsCopies(count: Int): UiText =
     UiText.Plural(R.plurals.app_photos_viewer_paths_copies, count, listOf(count))

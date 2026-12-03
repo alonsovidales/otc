@@ -458,6 +458,12 @@
     <string name="app_photos_viewer_info_title">Mais informações</string>
     <string name="app_photos_viewer_low_res">Baixa res.</string>
     <string name="app_photos_viewer_more_info">Mais informações</string>
+    <string name="app_photos_viewer_note_add">Adicionar uma nota</string>
+    <string name="app_photos_viewer_note_edit">Editar</string>
+    <string name="app_photos_viewer_note_failed">Não foi possível guardar a nota. Tenta novamente.</string>
+    <string name="app_photos_viewer_note_hint">Só tu podes ver esta nota. Procura as suas palavras em Imagens para a voltares a encontrar.</string>
+    <string name="app_photos_viewer_note_placeholder">Escreve uma nota…</string>
+    <string name="app_photos_viewer_note_title">Nota</string>
     <plurals name="app_photos_viewer_paths_copies">
         <item quantity="one">%1$s cópias</item>
         <item quantity="many">%1$s cópias</item>

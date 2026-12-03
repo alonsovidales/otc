@@ -539,6 +539,12 @@
   "web.images.viewer.next": "Next",
   "web.images.viewer.no_exif": "No EXIF metadata in this file",
   "web.images.viewer.no_metadata": "No metadata found",
+  "web.images.viewer.note_add": "Add a note",
+  "web.images.viewer.note_edit": "Edit",
+  "web.images.viewer.note_failed": "Couldn't save the note. Try again.",
+  "web.images.viewer.note_hint": "Only you can see this note. Search for its words in Images to find it again.",
+  "web.images.viewer.note_placeholder": "Write a note…",
+  "web.images.viewer.note_title": "Note",
   "web.images.viewer.paths_copies": {
     "one": "{count} copies",
     "other": "{count} copies",

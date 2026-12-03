@@ -668,6 +668,12 @@ export type MessageKey =
   | "web.images.viewer.next"
   | "web.images.viewer.no_exif"
   | "web.images.viewer.no_metadata"
+  | "web.images.viewer.note_add"
+  | "web.images.viewer.note_edit"
+  | "web.images.viewer.note_failed"
+  | "web.images.viewer.note_hint"
+  | "web.images.viewer.note_placeholder"
+  | "web.images.viewer.note_title"
   | "web.images.viewer.paths_copies"
   | "web.images.viewer.paths_title"
   | "web.images.viewer.previous"
@@ -1983,6 +1989,12 @@ export interface MessageArgs {
   "web.images.viewer.next": undefined;
   "web.images.viewer.no_exif": undefined;
   "web.images.viewer.no_metadata": undefined;
+  "web.images.viewer.note_add": undefined;
+  "web.images.viewer.note_edit": undefined;
+  "web.images.viewer.note_failed": undefined;
+  "web.images.viewer.note_hint": undefined;
+  "web.images.viewer.note_placeholder": undefined;
+  "web.images.viewer.note_title": undefined;
   "web.images.viewer.paths_copies": { count: number };
   "web.images.viewer.paths_title": undefined;
   "web.images.viewer.previous": undefined;

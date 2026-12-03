@@ -1794,6 +1794,30 @@
     "text": "Keine Metadaten gefunden",
     "en": "No metadata found"
   },
+  "web.images.viewer.note_add": {
+    "text": "Notiz hinzufügen",
+    "en": "Add a note"
+  },
+  "web.images.viewer.note_edit": {
+    "text": "Bearbeiten",
+    "en": "Edit"
+  },
+  "web.images.viewer.note_failed": {
+    "text": "Die Notiz konnte nicht gespeichert werden. Versuche es erneut.",
+    "en": "Couldn't save the note. Try again."
+  },
+  "web.images.viewer.note_hint": {
+    "text": "Nur du kannst diese Notiz sehen. Suche in Bilder nach ihren Wörtern, um sie wiederzufinden.",
+    "en": "Only you can see this note. Search for its words in Images to find it again."
+  },
+  "web.images.viewer.note_placeholder": {
+    "text": "Notiz schreiben…",
+    "en": "Write a note…"
+  },
+  "web.images.viewer.note_title": {
+    "text": "Notiz",
+    "en": "Note"
+  },
   "web.images.viewer.paths_copies": {
     "text": {
       "one": "{count} Kopien",

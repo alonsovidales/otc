@@ -1450,6 +1450,30 @@
     "text": "Meer info",
     "en": "More info"
   },
+  "app.photos.viewer.note_add": {
+    "text": "Notitie toevoegen",
+    "en": "Add a note"
+  },
+  "app.photos.viewer.note_edit": {
+    "text": "Bewerken",
+    "en": "Edit"
+  },
+  "app.photos.viewer.note_failed": {
+    "text": "De notitie kon niet worden opgeslagen. Probeer het opnieuw.",
+    "en": "Couldn't save the note. Try again."
+  },
+  "app.photos.viewer.note_hint": {
+    "text": "Alleen jij kunt deze notitie zien. Zoek op de woorden ervan in Afbeeldingen om deze terug te vinden.",
+    "en": "Only you can see this note. Search for its words in Images to find it again."
+  },
+  "app.photos.viewer.note_placeholder": {
+    "text": "Schrijf een notitie…",
+    "en": "Write a note…"
+  },
+  "app.photos.viewer.note_title": {
+    "text": "Notitie",
+    "en": "Note"
+  },
   "app.photos.viewer.paths_copies": {
     "text": {
       "one": "{count} kopieën",

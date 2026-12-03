@@ -418,6 +418,12 @@
     <string name="app_photos_viewer_info_title">Meer info</string>
     <string name="app_photos_viewer_low_res">Voorbeeld</string>
     <string name="app_photos_viewer_more_info">Meer info</string>
+    <string name="app_photos_viewer_note_add">Notitie toevoegen</string>
+    <string name="app_photos_viewer_note_edit">Bewerken</string>
+    <string name="app_photos_viewer_note_failed">De notitie kon niet worden opgeslagen. Probeer het opnieuw.</string>
+    <string name="app_photos_viewer_note_hint">Alleen jij kunt deze notitie zien. Zoek op de woorden ervan in Afbeeldingen om deze terug te vinden.</string>
+    <string name="app_photos_viewer_note_placeholder">Schrijf een notitie…</string>
+    <string name="app_photos_viewer_note_title">Notitie</string>
     <plurals name="app_photos_viewer_paths_copies">
         <item quantity="one">%1$s kopieën</item>
         <item quantity="other">%1$s kopieën</item>

@@ -1794,6 +1794,30 @@
     "text": "Geen metadata gevonden",
     "en": "No metadata found"
   },
+  "web.images.viewer.note_add": {
+    "text": "Notitie toevoegen",
+    "en": "Add a note"
+  },
+  "web.images.viewer.note_edit": {
+    "text": "Bewerken",
+    "en": "Edit"
+  },
+  "web.images.viewer.note_failed": {
+    "text": "De notitie kon niet worden opgeslagen. Probeer het opnieuw.",
+    "en": "Couldn't save the note. Try again."
+  },
+  "web.images.viewer.note_hint": {
+    "text": "Alleen jij kunt deze notitie zien. Zoek op de woorden ervan in Afbeeldingen om deze terug te vinden.",
+    "en": "Only you can see this note. Search for its words in Images to find it again."
+  },
+  "web.images.viewer.note_placeholder": {
+    "text": "Schrijf een notitie…",
+    "en": "Write a note…"
+  },
+  "web.images.viewer.note_title": {
+    "text": "Notitie",
+    "en": "Note"
+  },
   "web.images.viewer.paths_copies": {
     "text": {
       "one": "{count} kopieën",

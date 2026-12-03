@@ -458,6 +458,12 @@
     <string name="app_photos_viewer_info_title">Plus d’infos</string>
     <string name="app_photos_viewer_low_res">Aperçu</string>
     <string name="app_photos_viewer_more_info">Plus d’infos</string>
+    <string name="app_photos_viewer_note_add">Ajouter une note</string>
+    <string name="app_photos_viewer_note_edit">Modifier</string>
+    <string name="app_photos_viewer_note_failed">Impossible d’enregistrer la note. Réessayez.</string>
+    <string name="app_photos_viewer_note_hint">Vous seul pouvez voir cette note. Cherchez ses mots dans Images pour la retrouver.</string>
+    <string name="app_photos_viewer_note_placeholder">Écrivez une note…</string>
+    <string name="app_photos_viewer_note_title">Note</string>
     <plurals name="app_photos_viewer_paths_copies">
         <item quantity="one">%1$s copies</item>
         <item quantity="many">%1$s copies</item>

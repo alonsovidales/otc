@@ -1317,6 +1317,12 @@ export interface SearchPhotos {
    * aside - then Smart search's. With Text in photos on and Smart search
    * off (or its model not there yet) the answer is those photos alone, so
    * the apps offer the text while either can answer it.
+   * Notes (release 185, Settings.photo_notes): the photos and videos whose
+   * note holds the words come before all of those, matched as a photo's
+   * text is. A device with notes always answers a text - with the notes'
+   * matches alone while neither Smart search nor Text in photos can - and
+   * never with "smart_search_off" and its like, so the apps always offer
+   * the text there.
    */
   text: string;
   /**
@@ -2098,6 +2104,39 @@ export interface RespUpdateInfo {
 }
 
 /**
+ * Notes (release 185): a note the user writes on a photo or video of their
+ * own library, to remember what it is and to find it by (SearchPhotos.text).
+ * It belongs to the content: every copy of the photo shows it, an edit or a
+ * compressed copy that takes the photo's place keeps it, and it goes when
+ * the last copy is deleted. Kept sealed with the user's key, as the text
+ * read in a photo is; never part of a shared link or a post. The viewer
+ * shows it with the photo and Info edits it.
+ *
+ * GetPhotoNote asks for the note of the photo or video at path; the answer
+ * is PhotoNote, its note "" when it has none. A device before notes answers
+ * error_code "unknown_payload" (ask only while Settings.photo_notes is
+ * set).
+ */
+export interface GetPhotoNote {
+  path: string;
+}
+
+/**
+ * SetPhotoNote writes the note of the photo or video at path, replacing the
+ * one it had; "" (or only spaces) removes it. The device trims it and keeps
+ * at most 2000 characters. Answers with PhotoNote, the note as kept. A demo
+ * device refuses it.
+ */
+export interface SetPhotoNote {
+  path: string;
+  note: string;
+}
+
+export interface PhotoNote {
+  note: string;
+}
+
+/**
  * Settings > Device version: turns automatic updates on or off, for the
  * whole device (the owner of the primary instance only). Answers with the
  * generic Ack; RespUpdateInfo.auto_update says what it is. A device before
@@ -2569,7 +2608,16 @@ export interface Settings {
    * that have it; absent means the device predates it, and the apps show
    * no switch.
    */
-  petsEnabled?: boolean | undefined;
+  petsEnabled?:
+    | boolean
+    | undefined;
+  /**
+   * Notes (release 185): true on every device that keeps a note for a
+   * photo or video (GetPhotoNote, SetPhotoNote) and finds photos by their
+   * notes (SearchPhotos.text). Absent on a device before them: the apps
+   * then show no note, and offer the search's text as before.
+   */
+  photoNotes?: boolean | undefined;
 }
 
 /**
@@ -4496,6 +4544,10 @@ export interface ReqEnvelope {
     /** Automatic updates' switch. Answers with the generic Ack. */
     { $case: "reqSetAutoUpdate"; reqSetAutoUpdate: SetAutoUpdate }
     | //
+    /** Release 185: a photo's note. Both answer with PhotoNote. */
+    { $case: "reqGetPhotoNote"; reqGetPhotoNote: GetPhotoNote }
+    | { $case: "reqSetPhotoNote"; reqSetPhotoNote: SetPhotoNote }
+    | //
     /** Issue #93. Answers with the generic Ack. */
     { $case: "reqSetDeviceDisabled"; reqSetDeviceDisabled: ReqSetDeviceDisabled }
     | //
@@ -4669,6 +4721,9 @@ export interface RespEnvelope {
     /** The answers to GetCompressOptions and to CompressFiles/GetCompressJob. */
     { $case: "respCompressOptions"; respCompressOptions: CompressOptions }
     | { $case: "respCompressJob"; respCompressJob: CompressJob }
+    | //
+    /** The answer to GetPhotoNote and SetPhotoNote. */
+    { $case: "respPhotoNote"; respPhotoNote: PhotoNote }
     | undefined;
 }
 
@@ -12850,6 +12905,156 @@ export const RespUpdateInfo: MessageFns<RespUpdateInfo> = {
   },
 };
 
+function createBaseGetPhotoNote(): GetPhotoNote {
+  return { path: "" };
+}
+
+export const GetPhotoNote: MessageFns<GetPhotoNote> = {
+  encode(message: GetPhotoNote, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.path !== "") {
+      writer.uint32(10).string(message.path);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetPhotoNote {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetPhotoNote();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.path = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  create<I extends Exact<DeepPartial<GetPhotoNote>, I>>(base?: I): GetPhotoNote {
+    return GetPhotoNote.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetPhotoNote>, I>>(object: I): GetPhotoNote {
+    const message = createBaseGetPhotoNote();
+    message.path = object.path ?? "";
+    return message;
+  },
+};
+
+function createBaseSetPhotoNote(): SetPhotoNote {
+  return { path: "", note: "" };
+}
+
+export const SetPhotoNote: MessageFns<SetPhotoNote> = {
+  encode(message: SetPhotoNote, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.path !== "") {
+      writer.uint32(10).string(message.path);
+    }
+    if (message.note !== "") {
+      writer.uint32(18).string(message.note);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SetPhotoNote {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseSetPhotoNote();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.path = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.note = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  create<I extends Exact<DeepPartial<SetPhotoNote>, I>>(base?: I): SetPhotoNote {
+    return SetPhotoNote.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SetPhotoNote>, I>>(object: I): SetPhotoNote {
+    const message = createBaseSetPhotoNote();
+    message.path = object.path ?? "";
+    message.note = object.note ?? "";
+    return message;
+  },
+};
+
+function createBasePhotoNote(): PhotoNote {
+  return { note: "" };
+}
+
+export const PhotoNote: MessageFns<PhotoNote> = {
+  encode(message: PhotoNote, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.note !== "") {
+      writer.uint32(10).string(message.note);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): PhotoNote {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePhotoNote();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.note = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  create<I extends Exact<DeepPartial<PhotoNote>, I>>(base?: I): PhotoNote {
+    return PhotoNote.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PhotoNote>, I>>(object: I): PhotoNote {
+    const message = createBasePhotoNote();
+    message.note = object.note ?? "";
+    return message;
+  },
+};
+
 function createBaseSetAutoUpdate(): SetAutoUpdate {
   return { enabled: false };
 }
@@ -14846,6 +15051,7 @@ function createBaseSettings(): Settings {
     imageTaggingHeavy: undefined,
     textInPhotosEnabled: undefined,
     petsEnabled: undefined,
+    photoNotes: undefined,
   };
 }
 
@@ -14898,6 +15104,9 @@ export const Settings: MessageFns<Settings> = {
     }
     if (message.petsEnabled !== undefined) {
       writer.uint32(120).bool(message.petsEnabled);
+    }
+    if (message.photoNotes !== undefined) {
+      writer.uint32(128).bool(message.photoNotes);
     }
     return writer;
   },
@@ -15029,6 +15238,14 @@ export const Settings: MessageFns<Settings> = {
           message.petsEnabled = reader.bool();
           continue;
         }
+        case 16: {
+          if (tag !== 128) {
+            break;
+          }
+
+          message.photoNotes = reader.bool();
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -15060,6 +15277,7 @@ export const Settings: MessageFns<Settings> = {
     message.imageTaggingHeavy = object.imageTaggingHeavy ?? undefined;
     message.textInPhotosEnabled = object.textInPhotosEnabled ?? undefined;
     message.petsEnabled = object.petsEnabled ?? undefined;
+    message.photoNotes = object.photoNotes ?? undefined;
     return message;
   },
 };
@@ -23729,6 +23947,12 @@ export const ReqEnvelope: MessageFns<ReqEnvelope> = {
       case "reqSetAutoUpdate":
         SetAutoUpdate.encode(message.payload.reqSetAutoUpdate, writer.uint32(1386).fork()).join();
         break;
+      case "reqGetPhotoNote":
+        GetPhotoNote.encode(message.payload.reqGetPhotoNote, writer.uint32(1394).fork()).join();
+        break;
+      case "reqSetPhotoNote":
+        SetPhotoNote.encode(message.payload.reqSetPhotoNote, writer.uint32(1402).fork()).join();
+        break;
       case "reqSetDeviceDisabled":
         ReqSetDeviceDisabled.encode(message.payload.reqSetDeviceDisabled, writer.uint32(658).fork()).join();
         break;
@@ -25312,6 +25536,22 @@ export const ReqEnvelope: MessageFns<ReqEnvelope> = {
           };
           continue;
         }
+        case 174: {
+          if (tag !== 1394) {
+            break;
+          }
+
+          message.payload = { $case: "reqGetPhotoNote", reqGetPhotoNote: GetPhotoNote.decode(reader, reader.uint32()) };
+          continue;
+        }
+        case 175: {
+          if (tag !== 1402) {
+            break;
+          }
+
+          message.payload = { $case: "reqSetPhotoNote", reqSetPhotoNote: SetPhotoNote.decode(reader, reader.uint32()) };
+          continue;
+        }
         case 82: {
           if (tag !== 658) {
             break;
@@ -26773,6 +27013,24 @@ export const ReqEnvelope: MessageFns<ReqEnvelope> = {
         }
         break;
       }
+      case "reqGetPhotoNote": {
+        if (object.payload?.reqGetPhotoNote !== undefined && object.payload?.reqGetPhotoNote !== null) {
+          message.payload = {
+            $case: "reqGetPhotoNote",
+            reqGetPhotoNote: GetPhotoNote.fromPartial(object.payload.reqGetPhotoNote),
+          };
+        }
+        break;
+      }
+      case "reqSetPhotoNote": {
+        if (object.payload?.reqSetPhotoNote !== undefined && object.payload?.reqSetPhotoNote !== null) {
+          message.payload = {
+            $case: "reqSetPhotoNote",
+            reqSetPhotoNote: SetPhotoNote.fromPartial(object.payload.reqSetPhotoNote),
+          };
+        }
+        break;
+      }
       case "reqSetDeviceDisabled": {
         if (object.payload?.reqSetDeviceDisabled !== undefined && object.payload?.reqSetDeviceDisabled !== null) {
           message.payload = {
@@ -27070,6 +27328,9 @@ export const RespEnvelope: MessageFns<RespEnvelope> = {
         break;
       case "respCompressJob":
         CompressJob.encode(message.payload.respCompressJob, writer.uint32(634).fork()).join();
+        break;
+      case "respPhotoNote":
+        PhotoNote.encode(message.payload.respPhotoNote, writer.uint32(642).fork()).join();
         break;
     }
     return writer;
@@ -27776,6 +28037,14 @@ export const RespEnvelope: MessageFns<RespEnvelope> = {
           message.payload = { $case: "respCompressJob", respCompressJob: CompressJob.decode(reader, reader.uint32()) };
           continue;
         }
+        case 80: {
+          if (tag !== 642) {
+            break;
+          }
+
+          message.payload = { $case: "respPhotoNote", respPhotoNote: PhotoNote.decode(reader, reader.uint32()) };
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -28394,6 +28663,15 @@ export const RespEnvelope: MessageFns<RespEnvelope> = {
           message.payload = {
             $case: "respCompressJob",
             respCompressJob: CompressJob.fromPartial(object.payload.respCompressJob),
+          };
+        }
+        break;
+      }
+      case "respPhotoNote": {
+        if (object.payload?.respPhotoNote !== undefined && object.payload?.respPhotoNote !== null) {
+          message.payload = {
+            $case: "respPhotoNote",
+            respPhotoNote: PhotoNote.fromPartial(object.payload.respPhotoNote),
           };
         }
         break;

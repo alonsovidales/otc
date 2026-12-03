@@ -1450,6 +1450,30 @@
     "text": "Plus d’infos",
     "en": "More info"
   },
+  "app.photos.viewer.note_add": {
+    "text": "Ajouter une note",
+    "en": "Add a note"
+  },
+  "app.photos.viewer.note_edit": {
+    "text": "Modifier",
+    "en": "Edit"
+  },
+  "app.photos.viewer.note_failed": {
+    "text": "Impossible d’enregistrer la note. Réessayez.",
+    "en": "Couldn't save the note. Try again."
+  },
+  "app.photos.viewer.note_hint": {
+    "text": "Vous seul pouvez voir cette note. Cherchez ses mots dans Images pour la retrouver.",
+    "en": "Only you can see this note. Search for its words in Images to find it again."
+  },
+  "app.photos.viewer.note_placeholder": {
+    "text": "Écrivez une note…",
+    "en": "Write a note…"
+  },
+  "app.photos.viewer.note_title": {
+    "text": "Note",
+    "en": "Note"
+  },
   "app.photos.viewer.paths_copies": {
     "text": {
       "one": "{count} copies",

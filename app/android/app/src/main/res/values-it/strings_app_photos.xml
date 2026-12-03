@@ -458,6 +458,12 @@
     <string name="app_photos_viewer_info_title">Altre informazioni</string>
     <string name="app_photos_viewer_low_res">Anteprima</string>
     <string name="app_photos_viewer_more_info">Altre informazioni</string>
+    <string name="app_photos_viewer_note_add">Aggiungi una nota</string>
+    <string name="app_photos_viewer_note_edit">Modifica</string>
+    <string name="app_photos_viewer_note_failed">Impossibile salvare la nota. Riprova.</string>
+    <string name="app_photos_viewer_note_hint">Solo tu puoi vedere questa nota. Cerca le sue parole in Immagini per ritrovarla.</string>
+    <string name="app_photos_viewer_note_placeholder">Scrivi una nota…</string>
+    <string name="app_photos_viewer_note_title">Nota</string>
     <plurals name="app_photos_viewer_paths_copies">
         <item quantity="one">%1$s copie</item>
         <item quantity="many">%1$s copie</item>

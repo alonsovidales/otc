@@ -417,6 +417,12 @@
     <string name="app_photos_viewer_info_title">More Info</string>
     <string name="app_photos_viewer_low_res">Low res</string>
     <string name="app_photos_viewer_more_info">More info</string>
+    <string name="app_photos_viewer_note_add">Add a note</string>
+    <string name="app_photos_viewer_note_edit">Edit</string>
+    <string name="app_photos_viewer_note_failed">Couldn\'t save the note. Try again.</string>
+    <string name="app_photos_viewer_note_hint">Only you can see this note. Search for its words in Images to find it again.</string>
+    <string name="app_photos_viewer_note_placeholder">Write a note…</string>
+    <string name="app_photos_viewer_note_title">Note</string>
     <plurals name="app_photos_viewer_paths_copies">
         <item quantity="one">%1$s copies</item>
         <item quantity="other">%1$s copies</item>

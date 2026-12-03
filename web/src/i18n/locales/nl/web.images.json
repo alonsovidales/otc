@@ -539,6 +539,12 @@
   "web.images.viewer.next": "Volgende",
   "web.images.viewer.no_exif": "Geen EXIF-metadata in dit bestand",
   "web.images.viewer.no_metadata": "Geen metadata gevonden",
+  "web.images.viewer.note_add": "Notitie toevoegen",
+  "web.images.viewer.note_edit": "Bewerken",
+  "web.images.viewer.note_failed": "De notitie kon niet worden opgeslagen. Probeer het opnieuw.",
+  "web.images.viewer.note_hint": "Alleen jij kunt deze notitie zien. Zoek op de woorden ervan in Afbeeldingen om deze terug te vinden.",
+  "web.images.viewer.note_placeholder": "Schrijf een notitie…",
+  "web.images.viewer.note_title": "Notitie",
   "web.images.viewer.paths_copies": {
     "one": "{count} kopieën",
     "other": "{count} kopieën",

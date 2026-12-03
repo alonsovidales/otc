@@ -1967,6 +1967,34 @@
     "text": "No metadata found",
     "note": "In the photo viewer's details panel (web.images.viewer.more_info) when the device could not read any details of the file."
   },
+  "web.images.viewer.note_add": {
+    "text": "Add a note",
+    "note": "Button in the Info panel of the photo and video viewer, shown when the photo or video has no note yet: opens a text field to write one (web.images.viewer.note_placeholder), with Save and Cancel. A note is a few words of the user's own about the photo or video (who is in it, what it was), which they can later search for.",
+    "max": 30
+  },
+  "web.images.viewer.note_edit": {
+    "text": "Edit",
+    "note": "Button beside the heading Note (web.images.viewer.note_title) in the viewer's Info panel: opens the note in a text field to change it, with Save and Cancel. Saving it empty removes the note.",
+    "max": 20
+  },
+  "web.images.viewer.note_failed": {
+    "text": "Couldn't save the note. Try again.",
+    "note": "Error under the note's text field in the viewer's Info panel when the device didn't save the note. What the user wrote stays in the field. A device that refuses says why in its own words instead."
+  },
+  "web.images.viewer.note_hint": {
+    "text": "Only you can see this note. Search for its words in Images to find it again.",
+    "note": "Small text under the text field where the user writes the note of a photo or video. The note is private to the user (people a collection is shared with never see it), and the search in Images (the section's name) finds the photo or video by the words of its note. \"It\" is the photo or video, worded to fit either."
+  },
+  "web.images.viewer.note_placeholder": {
+    "text": "Write a note…",
+    "note": "Placeholder of the text field where the user writes the note of a photo or video (the viewer's Info panel, after Add a note or Edit). Also the field's screen-reader name.",
+    "max": 40
+  },
+  "web.images.viewer.note_title": {
+    "text": "Note",
+    "note": "Heading of a block in the Info panel of the photo and video viewer (web.images.viewer.more_info), the first one: the note the user wrote on this photo or video, shown under it, with an Edit button (web.images.viewer.note_edit); without a note the block is only the button Add a note (web.images.viewer.note_add). The same note is shown under the photo while the viewer is open.",
+    "max": 30
+  },
   "web.images.viewer.paths_copies": {
     "text": {
       "one": "{count} copies",

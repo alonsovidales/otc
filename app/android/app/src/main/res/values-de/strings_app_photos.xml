@@ -418,6 +418,12 @@
     <string name="app_photos_viewer_info_title">Weitere Infos</string>
     <string name="app_photos_viewer_low_res">Vorschau</string>
     <string name="app_photos_viewer_more_info">Weitere Infos</string>
+    <string name="app_photos_viewer_note_add">Notiz hinzufügen</string>
+    <string name="app_photos_viewer_note_edit">Bearbeiten</string>
+    <string name="app_photos_viewer_note_failed">Die Notiz konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="app_photos_viewer_note_hint">Nur du kannst diese Notiz sehen. Suche in Bilder nach ihren Wörtern, um sie wiederzufinden.</string>
+    <string name="app_photos_viewer_note_placeholder">Notiz schreiben…</string>
+    <string name="app_photos_viewer_note_title">Notiz</string>
     <plurals name="app_photos_viewer_paths_copies">
         <item quantity="one">%1$s Kopien</item>
         <item quantity="other">%1$s Kopien</item>
