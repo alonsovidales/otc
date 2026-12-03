@@ -1233,6 +1233,32 @@
   white-space: pre-wrap; overflow-wrap: anywhere;
   -webkit-user-select: text; user-select: text; cursor: text;
 }
+/* A photo's note (photoNoteViews.tsx). In Info, its first block: the note as
+   Text in this photo shows its text, or a field to write it. Over the
+   photo, a caption of two lines on a dark band, so it reads on any
+   picture; over a video it sits at the top, clear of the controls. */
+.pg-info-note-block { padding: 12px 14px 4px; display: flex; flex-direction: column; gap: 6px; }
+.pg-info-note-add { align-self: flex-start; }
+.pg-info-note-field {
+  box-sizing: border-box; width: 100%; min-height: 88px; resize: vertical;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+  color: var(--mist); font: inherit; font-size: 14px; line-height: 20px;
+}
+.pg-info-note-field:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.pg-info-note-hint { margin: 0; color: var(--mist-dim); font-size: 12px; line-height: 16px; }
+.pg-info-note-failed { margin: 0; color: var(--danger); font-size: 13px; line-height: 18px; }
+.pg-info-note-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.pg-note-caption {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  margin: 0; padding: 10px 16px; border: 0; cursor: pointer; text-align: start;
+  background: rgba(0, 0, 0, 0.62); color: #fff; font: inherit; font-size: 14px; line-height: 20px;
+}
+.pg-note-caption.top { bottom: auto; top: 0; }
+.pg-note-caption:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.pg-note-caption-text {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  overflow: hidden; white-space: pre-line; overflow-wrap: anywhere;
+}
 /* The photo's faces (MediaViewer.tsx, photoFaces.ts), after the details: a
    row each - the crop round as People shows faces (a blank circle without
    one) and the name, one button that opens their photos, then an × for Not

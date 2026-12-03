@@ -58,6 +58,9 @@ import { canEdit, canRevert, copiesAsk, copiesFrom, editAnswer, editStatePayload
 import { canCut, revertTextKey } from "./videoEdit";
 import { compressedNote } from "./compress";
 import { photoText } from "./photoText";
+import { usePhotoNote } from "./photoNote";
+import { PhotoNoteBlock, PhotoNoteCaption } from "./photoNoteViews";
+import { usePhotoNotes } from "./smartSearch";
 
 // The editors: chunks of their own, each loaded when Edit is first pressed
 // on a photo, or on a video.
@@ -615,6 +618,12 @@ export default function MediaViewer({ items, index, onIndexChange, onClose, onDe
     }
   }, [item]);
   const closeInfo = useCallback(() => { setInfoOpen(false); setInfoData(null); }, []);
+
+  // Notes (photoNote.ts): the note of the item on screen, on a device
+  // that keeps them and in the user's own library only (as the heart) -
+  // its caption under the photo, and Info's first block.
+  const notesOn = usePhotoNotes() === true && canFavourite;
+  const photoNote = usePhotoNote(notesOn && item ? item.path : null);
 
   // The photo's faces, under its details (photoFaces.ts): asked when Info
   // opens, again for another photo or video while it stays open and after
@@ -1444,6 +1453,11 @@ export default function MediaViewer({ items, index, onIndexChange, onClose, onDe
               </>
             );
           })()}
+          {/* The photo's note, over its foot (a video's top, clear of its
+              controls); Info, which shows it whole, covers it. */}
+          {notesOn && !infoOpen && (
+            <PhotoNoteCaption note={photoNote.note} video={isVideoFile(items[index])} onOpen={() => void openInfo()} />
+          )}
         </div>
         {/* After the picture, which would paint over them, and before the
             Info panel, which covers them. */}
@@ -1480,6 +1494,9 @@ export default function MediaViewer({ items, index, onIndexChange, onClose, onDe
                 which has nothing to go back to. Known from the item, so it
                 is there before the details come. */}
             {compressedNote(item) && <p className="pg-info-note">{t("web.files.compress.compressed_note")}</p>}
+            {/* The note its user wrote on it, first: there before the
+                details come, once the device said what it is. */}
+            {notesOn && photoNote.known && <PhotoNoteBlock key={item.path} note={photoNote.note} save={photoNote.save} />}
             {infoLoading ? (
               <div className="pg-info-loading">{t("common.loading")}</div>
             ) : !infoData ? (

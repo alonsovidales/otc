@@ -39,6 +39,13 @@
 // answer it (offersSearchText), and the free text goes once neither can. A
 // device before it doesn't say: the search is Smart search's alone, as
 // before.
+//
+// Notes (release 185, Settings.photo_notes) are kept here as well: a device
+// that has them finds photos by the words of their notes, so it always
+// answers the free text - with the notes' matches first, alone while
+// neither of the others can - and the search always offers it there
+// (remembered as otc_photo_notes). The viewer shows and edits a photo's
+// note only on such a device (photoNote.ts).
 
 import { useSyncExternalStore } from "react";
 import { useWS } from "../net/useWS";
@@ -47,6 +54,7 @@ import { clearText } from "./photoFilter";
 
 const cKey = "otc_smart_search";
 const cTextKey = "otc_text_in_photos";
+const cNotesKey = "otc_photo_notes";
 
 function remembered(key: string): boolean | null {
   try {
@@ -87,9 +95,10 @@ export const offersSmartSearch = (isOn: boolean | null, m: SmartModel) => isOn =
  *  Smart search can answer it, or Text in photos is on (release 180: the
  *  device answers the photos whose text holds the words, alone while Smart
  *  search can't). textOn null (not known yet) or false (off, or a device
- *  before it): as Smart search alone. */
-export const offersSearchText = (isOn: boolean | null, m: SmartModel, textOn: boolean | null) =>
-  offersSmartSearch(isOn, m) || textOn === true;
+ *  before it): as Smart search alone. A device with notes (notesOn true,
+ *  release 185) always answers it, by the photos' notes. */
+export const offersSearchText = (isOn: boolean | null, m: SmartModel, textOn: boolean | null, notesOn: boolean | null = null) =>
+  offersSmartSearch(isOn, m) || textOn === true || notesOn === true;
 
 /** What Settings' section says under its hint:
  *  - ready: nothing (the model is there, or the device doesn't say);
@@ -131,6 +140,7 @@ export function announcement(before: ModelView | null, now: ModelView): Announce
 
 let on: boolean | null = remembered(cKey);
 let textOn: boolean | null = remembered(cTextKey);
+let notes: boolean | null = remembered(cNotesKey);
 let model: SmartModel = cModelReady;
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => {
@@ -153,13 +163,17 @@ export const getSmartSearchModel = () => model;
 export const useSmartSearchModel = () => useSyncExternalStore(subscribe, getSmartSearchModel);
 /** Whether the search offers the free text now (offersSearchText). */
 export const useSearchTextOffered = () =>
-  useSyncExternalStore(subscribe, () => offersSearchText(on, model, textOn));
+  useSyncExternalStore(subscribe, () => offersSearchText(on, model, textOn, notes));
+/** Whether the device keeps notes for photos (Settings.photo_notes): true
+ *  on one that does; false on a device before them; null: not known yet. */
+export const getPhotoNotes = () => notes;
+export const usePhotoNotes = () => useSyncExternalStore(subscribe, getPhotoNotes);
 
 // What the device said, or a change the app made: the parts given, each
 // switch remembered for the next load, all at once (no moment with only
 // one of them). Once neither Smart search nor Text in photos can answer
 // the free text, it goes - not while the other one still does.
-function apply(next: { on?: boolean; textOn?: boolean; model?: SmartModel }) {
+function apply(next: { on?: boolean; textOn?: boolean; notes?: boolean; model?: SmartModel }) {
   let moved = false;
   if (next.on !== undefined) {
     remember(cKey, next.on);
@@ -169,8 +183,12 @@ function apply(next: { on?: boolean; textOn?: boolean; model?: SmartModel }) {
     remember(cTextKey, next.textOn);
     if (next.textOn !== textOn) { textOn = next.textOn; moved = true; }
   }
+  if (next.notes !== undefined) {
+    remember(cNotesKey, next.notes);
+    if (next.notes !== notes) { notes = next.notes; moved = true; }
+  }
   if (next.model && !sameModel(next.model, model)) { model = next.model; moved = true; }
-  if (!offersSearchText(on, model, textOn)) clearText();
+  if (!offersSearchText(on, model, textOn, notes)) clearText();
   if (moved) changed();
 }
 
@@ -198,7 +216,7 @@ export function setTextInPhotosOn(next: boolean) {
 
 /** A Settings answer's switches and model (absent: a device before them). */
 export function applySmartSearchSettings(s: Settings) {
-  apply({ on: s.smartSearchEnabled === true, textOn: s.textInPhotosEnabled === true, model: modelFrom(s.smartSearchModel) });
+  apply({ on: s.smartSearchEnabled === true, textOn: s.textInPhotosEnabled === true, notes: s.photoNotes === true, model: modelFrom(s.smartSearchModel) });
 }
 
 // A sign-in's answers only: one that comes after a sign-out or another
