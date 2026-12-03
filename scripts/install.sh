@@ -1654,6 +1654,11 @@ SQL
     UPDATE settings SET pets_enabled = 0 WHERE (SELECT COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'settings' AND COLUMN_NAME = 'pets_enabled') = '1' AND NOT EXISTS (SELECT 1 FROM faces WHERE kind <> 0);
     ALTER TABLE settings ALTER COLUMN pets_enabled SET DEFAULT 0;
 SQL
+    # Release 185 (updates/185.sh): Notes - the note a user wrote on a
+    # photo or video, sealed with their key (see db.sql's photo_notes).
+    mysql "$db" <<'SQL'
+    CREATE TABLE IF NOT EXISTS photo_notes (`hash` VARCHAR(64) NOT NULL, `note` BLOB NOT NULL, `modified` DATETIME NOT NULL, PRIMARY KEY (`hash`)) ENGINE=InnoDB;
+SQL
 }
 
 apply_schema_migrations otc

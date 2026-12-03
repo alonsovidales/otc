@@ -416,13 +416,18 @@ func (mg *Manager) textMatches(ses *session.Session, text string) []dao.ListedHa
 		log.Error("text in photos: could not read the texts to search them:", err)
 		return nil
 	}
+	sortRanked(hits)
+	return hits
+}
+
+// sortRanked sorts hits best first, ties by hash.
+func sortRanked(hits []dao.ListedHash) {
 	sort.Slice(hits, func(i, j int) bool {
 		if hits[i].Rank[0] != hits[j].Rank[0] {
 			return hits[i].Rank[0] > hits[j].Rank[0]
 		}
 		return hits[i].Hash < hits[j].Hash
 	})
-	return hits
 }
 
 // foldText is s as it is matched: lower case, accents taken off (é is e,

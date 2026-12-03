@@ -3746,6 +3746,8 @@ func (ch *connHandler) processAuthRequest(env *pb.ReqEnvelope, lang string) (res
 				// Text in photos and Pets (release 180): the same.
 				TextInPhotosEnabled: proto.Bool(ch.mg.filesManager.TextInPhotosEnabled()),
 				PetsEnabled:         proto.Bool(ch.mg.filesManager.PetsEnabled()),
+				// Notes (release 185): a device with them always says so.
+				PhotoNotes: proto.Bool(true),
 				// And where its model is (release 152: downloaded once
 				// Smart search is first turned on).
 				SmartSearchModel: ch.mg.filesManager.SmartSearchModel(lang),
@@ -4034,6 +4036,29 @@ func (ch *connHandler) processAuthRequest(env *pb.ReqEnvelope, lang string) (res
 			resp.ErrorMessage = errText(lang, err)
 		} else {
 			resp.Payload = &pb.RespEnvelope_RespFavourites{RespFavourites: &pb.Favourites{Paths: paths}}
+		}
+
+	// Notes (release 185): a photo's or video's note (photo_notes.go).
+	// Both answer the note as kept.
+	case *pb.ReqEnvelope_ReqGetPhotoNote:
+		note, err := ch.mg.filesManager.PhotoNote(ses, p.ReqGetPhotoNote.Path)
+		if err != nil {
+			log.Error("error reading a note:", err)
+			resp.Error = true
+			resp.ErrorMessage = errText(lang, err)
+		} else {
+			resp.Payload = &pb.RespEnvelope_RespPhotoNote{RespPhotoNote: &pb.PhotoNote{Note: note}}
+		}
+
+	case *pb.ReqEnvelope_ReqSetPhotoNote:
+		log.Info("Set a note:", p.ReqSetPhotoNote.Note != "")
+		note, err := ch.mg.filesManager.SetPhotoNote(ses, p.ReqSetPhotoNote.Path, p.ReqSetPhotoNote.Note)
+		if err != nil {
+			log.Error("error writing a note:", err)
+			resp.Error = true
+			resp.ErrorMessage = errText(lang, err)
+		} else {
+			resp.Payload = &pb.RespEnvelope_RespPhotoNote{RespPhotoNote: &pb.PhotoNote{Note: note}}
 		}
 
 	case *pb.ReqEnvelope_ReqSetFavourite:

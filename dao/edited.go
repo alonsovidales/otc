@@ -395,10 +395,11 @@ func (dao *Dao) AddEditCopy(file *pb.File, names func(n int) string, edit *Edite
 	return stored, nil
 }
 
-// moveMembershipsIfGone moves from's collections (Favourites among them)
-// and ratings to to, inside tx, when no file holds from any more: the photo
-// people put there is the edit now. A collection that holds both keeps
-// to's own, and from's leftovers there go.
+// moveMembershipsIfGone moves from's collections (Favourites among them),
+// ratings and note (photo_notes, release 185) to to, inside tx, when no
+// file holds from any more: the photo people put there is the edit now. A
+// collection that holds both keeps to's own, and from's leftovers there
+// go; so with a note.
 func moveMembershipsIfGone(tx *sql.Tx, from, to string) error {
 	var n int
 	if err := tx.QueryRow("select count(*) from `files` where `hash` = ?", from).Scan(&n); err != nil {
@@ -407,10 +408,10 @@ func moveMembershipsIfGone(tx *sql.Tx, from, to string) error {
 	if n > 0 || from == to {
 		return nil
 	}
-	for _, table := range []string{"image_group_files", "photo_ratings", "photo_rating_sources"} {
+	for _, table := range []string{"image_group_files", "photo_ratings", "photo_rating_sources", "photo_notes"} {
 		if _, err := tx.Exec("update ignore `"+table+"` set `hash` = ? where `hash` = ?", to, from); err != nil {
 			if isNoSuchTable(err) {
-				continue // a database from before ratings
+				continue // a database from before ratings, or notes
 			}
 			return err
 		}

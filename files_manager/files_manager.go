@@ -173,6 +173,7 @@ type Manager struct {
 	visionLocal      *localVision
 	watchVisionOnce  sync.Once
 	texts            textState
+	notes            noteState
 	pets             petState
 	petRefs          map[int]faceRefs
 	visionBackfillMu sync.Mutex
@@ -1224,18 +1225,9 @@ func (mg *Manager) ImageSearchRated(rating *dao.RatingQuery, text string, area *
 	}
 	text = smartText(text)
 	if text != "" {
-		// Text in photos answers a text by itself (textList, rankByText):
-		// Smart search's state matters only without it.
-		if !mg.TextInPhotosEnabled() {
-			// Not even a token's next page once it is off.
-			if !mg.SmartSearchEnabled() {
-				return nil, "", ErrSmartSearchOff
-			}
-			// Nor while its model is still on its way.
-			if err := mg.smartSearchUsable(); err != nil {
-				return nil, "", err
-			}
-		}
+		// Notes answer a text by themselves (release 185: textList,
+		// rankByText), with Text in photos' and Smart search's matches
+		// after them while those are on: a text is never refused.
 		newerThan = nil
 	}
 	if newerThan != nil {
@@ -2674,6 +2666,8 @@ func (mg *Manager) removeUnusedBlob(hash string) (removed bool, err error) {
 	}
 	// Smart search: nor its description.
 	mg.forgetEmbedding(hash)
+	// Notes: nor the note its user wrote on it.
+	mg.forgetNote(hash)
 	// Text in photos and Pets: nor its text, nor that it was looked at.
 	mg.forgetText(hash)
 	mg.forgetPetScans(hash)
@@ -2776,6 +2770,7 @@ func (mg *Manager) dropOrphan(hash string) bool {
 		log.Error("could not forget how deleted content looked", hash, ":", err)
 	}
 	mg.forgetEmbedding(hash)
+	mg.forgetNote(hash)
 	mg.forgetText(hash)
 	mg.forgetPetScans(hash)
 	full := blobPath(hash)

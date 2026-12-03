@@ -555,6 +555,7 @@ func (mg *Manager) saveEdit(ses *session.Session, file *pb.File, out editOut, as
 		done, err := apply(targets, file.Hash, edited, edit)
 		if err == nil {
 			result = done[0]
+			mg.movedNote() // the original's note is the edit's now
 		}
 		return err
 	})
@@ -653,6 +654,9 @@ func (mg *Manager) RevertImage(ses *session.Session, p, shown string, everyCopy 
 	var done []*pb.File
 	if err := mg.withBlob(edit.Original, func() (err error) {
 		done, err = mg.dao.ApplyEdit(targets, file.Hash, original, nil)
+		if err == nil {
+			mg.movedNote() // the edit's note is the original's again
+		}
 		return err
 	}); errors.Is(err, dao.ErrOtherContent) {
 		return nil, &ContentChangedError{}

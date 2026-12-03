@@ -201,6 +201,24 @@ create table photo_text
   primary key (`hash`)
 ) engine=InnoDB;
 
+-- Notes (release 185): the note a user wrote on a photo or video, to
+-- remember what it is and to find it by (files_manager/photo_notes.go):
+-- the viewer shows it with the photo, Info edits it, and a search's words
+-- find it (SearchPhotos.text). By content, so every copy shows it; it goes
+-- to the edit or the compressed copy that takes the content's place
+-- (dao/edited.go) and with the content's last path. `note` is the text,
+-- sealed with the user's key (AES-GCM, session.Encrypt), as the text read
+-- in a photo is. A photo without a note has no row. Never sent anywhere,
+-- nor part of a shared link.
+create table photo_notes
+(
+  `hash` varchar(64) not null,
+  `note` blob not null,
+  `modified` datetime not null,
+
+  primary key (`hash`)
+) engine=InnoDB;
+
 -- Pets (release 180): the photos the pet models (`model`) looked at, so
 -- each is looked at once - most photos have no pet, and a pet found is a
 -- faces row of kind 1 or 2 (files_manager/pets.go). Goes with the

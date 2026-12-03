@@ -117,9 +117,11 @@ func TestSmartSearchOnDownloadsTheModelFirst(t *testing.T) {
 	if es := mg.SmartSearchModel("es"); es.Problem == m.Problem || es.Problem == "" {
 		t.Errorf("the problem in Spanish: %q", es.Problem)
 	}
-	_, _, err := mg.ImageSearchText("snow", nil, ses, "", nil, "", false, nil, "", nil, nil, 0, 0, false, false)
-	if !errors.Is(err, ErrSmartSearchDownloading) || SmartSearchDownloadPercent(err) != 37 {
-		t.Errorf("a text search while downloading: %v", err)
+	// Smart search can't answer a text yet (the search itself goes on
+	// with the notes' matches, release 185).
+	_, err := mg.textVector("snow")
+	if !errors.Is(err, ErrSmartSearchDownloading) || SmartSearchDownloadPercent(err) != 37 || !smartCantAnswer(err) {
+		t.Errorf("a text while downloading: %v", err)
 	}
 	// There now: the model is this instance's, and the photos described.
 	src.model = &fakeEmbedder{text: []float32{1, 0, 0}}

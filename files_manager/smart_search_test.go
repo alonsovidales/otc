@@ -249,9 +249,10 @@ func TestSmartSearchSwitch(t *testing.T) {
 	if err := mock.ExpectationsWereMet(); err != nil {
 		t.Error(err)
 	}
-	// A text search while off.
-	if _, _, err := mg.ImageSearchText("snow", nil, nil, "", nil, "", false, nil, "", nil, nil, 0, 0, false, false); !errors.Is(err, ErrSmartSearchOff) {
-		t.Errorf("a text search while off: %v", err)
+	// A text while off: Smart search has no answer (the search itself
+	// goes on with the notes' matches, release 185).
+	if _, err := mg.textVector("snow"); !errors.Is(err, ErrSmartSearchOff) || !smartCantAnswer(err) {
+		t.Errorf("a text while off: %v", err)
 	}
 }
 

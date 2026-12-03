@@ -775,11 +775,11 @@ func rankScores(scored []scoredPhoto) []scoredPhoto {
 
 // rankByText is files (a search's photos, one per content, newest first)
 // ranked by how well they match text, best first, cut at rankScores'
-// cutoff; a photo without a vector isn't among them. With Text in photos
-// on, the photos whose text matches come first (textMatches), and are
-// all there is while Smart search can't answer.
+// cutoff; a photo without a vector isn't among them. The photos whose
+// note or own text holds the words come first (wordMatches), and are all
+// there is while Smart search can't answer.
 func (mg *Manager) rankByText(ses *session.Session, text string, files []*pb.File) ([]*pb.File, error) {
-	hits := mg.textMatches(ses, text)
+	hits := mg.wordMatches(ses, text)
 	var first []*pb.File
 	if len(hits) > 0 {
 		at := make(map[string]int, len(files))
@@ -803,7 +803,7 @@ func (mg *Manager) rankByText(ses *session.Session, text string, files []*pb.Fil
 	}
 	q, err := mg.textVector(text)
 	if err != nil {
-		if mg.TextInPhotosEnabled() && smartCantAnswer(err) {
+		if smartCantAnswer(err) {
 			return first, nil
 		}
 		return nil, err
@@ -833,7 +833,8 @@ func (mg *Manager) rankByText(ses *session.Session, text string, files []*pb.Fil
 }
 
 // smartCantAnswer is whether err is Smart search being off or without its
-// model - a text search then answers with Text in photos' matches alone.
+// model - a text search then answers with the notes' and Text in photos'
+// matches alone (wordMatches).
 func smartCantAnswer(err error) bool {
 	return errors.Is(err, ErrSmartSearchOff) || errors.Is(err, ErrSmartSearchUnavailable) || errors.Is(err, ErrSmartSearchDownloading)
 }
@@ -865,13 +866,13 @@ func (mg *Manager) textVector(text string) ([]float32, error) {
 // with filters that keep few photos (b's own list: RankMedia, DatedMedia
 // under cListMax), only those.
 func (mg *Manager) textList(ses *session.Session, text string, b *dao.MediaBrowse) ([]dao.ListedHash, error) {
-	// Text in photos: the photos whose text matches, first (ranked over
-	// any cosine, cTextRank) - all there is while Smart search can't
-	// answer. MediaListChunk passes over those b doesn't show.
-	hits := mg.textMatches(ses, text)
+	// Notes and Text in photos: the photos whose note or text matches,
+	// first (ranked over any cosine, cTextRank) - all there is while Smart
+	// search can't answer. MediaListChunk passes over those b doesn't show.
+	hits := mg.wordMatches(ses, text)
 	q, err := mg.textVector(text)
 	if err != nil {
-		if mg.TextInPhotosEnabled() && smartCantAnswer(err) {
+		if smartCantAnswer(err) {
 			return hits, nil
 		}
 		return nil, err
