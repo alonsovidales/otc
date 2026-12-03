@@ -44,6 +44,11 @@
 //      there yet - so the row is offered while either can answer
 //      (TextInPhotos.swift). A refusal says neither can: Text in photos is
 //      off there too.
+//    - Notes (device release 185, Settings.photo_notes; absent = a device
+//      before them): a device with notes always answers the words, by the
+//      photos' and videos' notes first, with Smart search and Text in
+//      photos both off too - so the row is always offered there
+//      (PhotoNotes.swift).
 //
 
 import Combine
@@ -159,24 +164,34 @@ final class SmartSearchSupport: ObservableObject {
     /// answers the words too, by the text it read in the photos. nil: not
     /// known yet, or a device before it.
     @Published private(set) var textInPhotos: Bool?
+    /// The device keeps notes (release 185, Settings.photo_notes), from the
+    /// same answers: the viewer shows a photo's note and Info edits it
+    /// (PhotoNotes.swift), and the device answers the words by the notes
+    /// whatever the switches say. No switch: true on every device that has
+    /// them. nil: not known yet, or a device before them.
+    @Published private(set) var notes: Bool?
 
     /// The switch is on.
     var isOn: Bool { enabled == true }
 
-    /// The free-text search is offered: on, with the model there - or Text
-    /// in photos on.
-    var searchable: Bool { Self.searchable(on: enabled, model: model, text: textInPhotos) }
+    /// The device has notes: the viewer asks for them.
+    var hasNotes: Bool { notes == true }
 
-    /// Smart search on with its model there, or Text in photos on (`text`):
-    /// either answers the words. Android's searchable().
-    static func searchable(on: Bool?, model: SmartSearchModelState, text: Bool? = nil) -> Bool {
-        (on == true && model == .ready) || text == true
+    /// The free-text search is offered: on, with the model there - or Text
+    /// in photos on, or on a device with notes.
+    var searchable: Bool { Self.searchable(on: enabled, model: model, text: textInPhotos, notes: notes) }
+
+    /// Smart search on with its model there, Text in photos on (`text`), or
+    /// a device with notes (`notes`), which always answers the words: any
+    /// of them does. Android's searchable().
+    static func searchable(on: Bool?, model: SmartSearchModelState, text: Bool? = nil, notes: Bool? = nil) -> Bool {
+        (on == true && model == .ready) || text == true || notes == true
     }
 
     /// `searchable` as it changes, for a view that doesn't observe the rest.
     var searchableChanges: AnyPublisher<Bool, Never> {
-        Publishers.CombineLatest3($enabled, $model, $textInPhotos)
-            .map { Self.searchable(on: $0, model: $1, text: $2) }
+        Publishers.CombineLatest4($enabled, $model, $textInPhotos, $notes)
+            .map { Self.searchable(on: $0, model: $1, text: $2, notes: $3) }
             .removeDuplicates()
             .eraseToAnyPublisher()
     }
@@ -218,6 +233,7 @@ final class SmartSearchSupport: ObservableObject {
         if model != m { model = m }
         set(s.hasSmartSearchEnabled ? s.smartSearchEnabled : nil)
         setTextInPhotos(s.hasTextInPhotosEnabled ? s.textInPhotosEnabled : nil)
+        setNotes(s.hasPhotoNotes ? s.photoNotes : nil)
     }
 
     func set(_ on: Bool?) {
@@ -228,6 +244,11 @@ final class SmartSearchSupport: ObservableObject {
     /// acknowledged.
     func setTextInPhotos(_ on: Bool?) {
         if textInPhotos != on { textInPhotos = on }
+    }
+
+    /// Whether the device keeps notes, as its Settings say.
+    func setNotes(_ has: Bool?) {
+        if notes != has { notes = has }
     }
 
     /// The device refused a search's words (any of `Refused`): with Text in
@@ -259,6 +280,7 @@ final class SmartSearchSupport: ObservableObject {
         enabled = nil
         model = .ready
         textInPhotos = nil
+        notes = nil
         focusAsked = nil
     }
 

@@ -128,11 +128,20 @@ sealed interface SmartSearchAnnouncement {
  * not there yet -, so the text search is offered while either can answer
  * it. A refusal says neither can: Text in photos is off there too
  * ([textRefused]). iOS's SmartSearchSupport.textInPhotos.
+ *
+ * Notes (release 185, Settings.photo_notes: true on every device that has
+ * them, absent before) are kept here as well ([photoNotes]), from the same
+ * answers: such a device finds photos by the words of their notes, so it
+ * always answers a text - the notes' matches first, alone while neither
+ * Smart search nor Text in photos can - and never refuses one, and the
+ * search always offers the text there. The viewer shows and edits a
+ * photo's note only on such a device (PhotoNote.kt).
  */
 object SmartSearchSupport {
     private const val PREFS = "otc_device_state"
     private const val KEY = "smart_search"
     private const val TEXT_KEY = "text_in_photos"
+    private const val NOTES_KEY = "photo_notes"
 
     /** How often Settings asks where the model is while it downloads. */
     const val POLL_EVERY_MS = 3_000L
@@ -158,6 +167,10 @@ object SmartSearchSupport {
     /** Text in photos' switch: true or false as the device said (or last said here); null: not known yet. False too on a device before it. */
     val textInPhotos: StateFlow<Boolean?> = _textInPhotos
 
+    private val _photoNotes = MutableStateFlow(remembered(NOTES_KEY))
+    /** Notes: true on a device that has them, false on one before them, as it said (or last said here); null: not known yet. */
+    val photoNotes: StateFlow<Boolean?> = _photoNotes
+
     private fun remembered(key: String = KEY): Boolean? = try {
         val p = prefs()
         if (p.contains(key)) p.getBoolean(key, false) else null
@@ -165,16 +178,19 @@ object SmartSearchSupport {
 
     /**
      * The free-text search is offered: Smart search on with its model
-     * there, or Text in photos on ([text]) - either answers the words.
+     * there, or Text in photos on ([text]) - either answers the words -, or
+     * a device with notes ([notes]), which always answers them by the
+     * photos' notes.
      */
-    fun searchable(on: Boolean?, model: SmartSearchModelState, text: Boolean? = null): Boolean =
-        (on == true && model == SmartSearchModelState.Ready) || text == true
+    fun searchable(on: Boolean?, model: SmartSearchModelState, text: Boolean? = null, notes: Boolean? = null): Boolean =
+        (on == true && model == SmartSearchModelState.Ready) || text == true || notes == true
 
     /** [searchable] now. */
-    val searchable: Boolean get() = searchable(enabled.value, model.value, textInPhotos.value)
+    val searchable: Boolean get() = searchable(enabled.value, model.value, textInPhotos.value, photoNotes.value)
 
     /** [searchable] as it changes. */
-    val searchableFlow: Flow<Boolean> get() = combine(enabled, model, textInPhotos) { on, m, text -> searchable(on, m, text) }.distinctUntilChanged()
+    val searchableFlow: Flow<Boolean> get() =
+        combine(enabled, model, textInPhotos, photoNotes) { on, m, text, notes -> searchable(on, m, text, notes) }.distinctUntilChanged()
 
     /**
      * Settings asks again (every [POLL_EVERY_MS]) while the switch is on and
@@ -206,11 +222,21 @@ object SmartSearchSupport {
     /** What the device's Settings say of Text in photos: on or off - false for a device before it (no text_in_photos_enabled). */
     fun textVerdict(s: Settings): Boolean = s.hasTextInPhotosEnabled() && s.textInPhotosEnabled
 
-    /** A Settings answer: the switch and where the model is - and Text in photos' switch. */
+    /** What the device's Settings say of notes: it has them - false for a device before them (no photo_notes). */
+    fun notesVerdict(s: Settings): Boolean = s.hasPhotoNotes() && s.photoNotes
+
+    /** A Settings answer: the switch and where the model is - Text in photos' switch, and whether the device has notes. */
     fun deviceSaid(s: Settings) {
         set(verdict(s))
         _model.value = SmartSearchModelState.of(s)
         setTextInPhotos(textVerdict(s))
+        setPhotoNotes(notesVerdict(s))
+    }
+
+    /** Whether the device has notes, as its Settings said. */
+    fun setPhotoNotes(on: Boolean) {
+        try { prefs().edit().putBoolean(NOTES_KEY, on).apply() } catch (_: Exception) {}
+        _photoNotes.value = on
     }
 
     /** The device's answer: its Settings, Settings' switch acknowledged, or a search told "smart_search_off". */
@@ -280,10 +306,11 @@ object SmartSearchSupport {
 
     /** Log Out: the next device says for itself. */
     fun reset() {
-        try { prefs().edit().remove(KEY).remove(TEXT_KEY).apply() } catch (_: Exception) {}
+        try { prefs().edit().remove(KEY).remove(TEXT_KEY).remove(NOTES_KEY).apply() } catch (_: Exception) {}
         _enabled.value = null
         _model.value = SmartSearchModelState.Ready
         _textInPhotos.value = null
+        _photoNotes.value = null
         focusAskedAt = null
     }
 }

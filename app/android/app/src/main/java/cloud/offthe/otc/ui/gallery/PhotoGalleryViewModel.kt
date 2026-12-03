@@ -36,6 +36,7 @@ import cloud.offthe.otc.proto.GetFavourites
 import cloud.offthe.otc.proto.GetEditState
 import cloud.offthe.otc.proto.GetFile
 import cloud.offthe.otc.proto.GetFileInfo
+import cloud.offthe.otc.proto.GetPhotoNote
 import cloud.offthe.otc.proto.GetPhotoFaces
 import cloud.offthe.otc.proto.GetTags
 import cloud.offthe.otc.proto.GetThumbnails
@@ -53,6 +54,7 @@ import cloud.offthe.otc.proto.ReqPhotoDateBuckets
 import cloud.offthe.otc.proto.RespEnvelope
 import cloud.offthe.otc.proto.SearchPhotos
 import cloud.offthe.otc.proto.SetFavourite
+import cloud.offthe.otc.proto.SetPhotoNote
 import cloud.offthe.otc.proto.SetPersonCover
 import cloud.offthe.otc.proto.PhotoRating
 import cloud.offthe.otc.proto.SetImageGroupRating
@@ -246,6 +248,9 @@ class PhotoGalleryViewModel(
     private val smartDownloading: suspend () -> Unit = { SmartSearchSupport.modelRequested(); SmartSearchSupport.refresh() },
     // Any refusal of a text: Text in photos, which would have answered it, is off there too.
     private val textRefused: () -> Unit = { SmartSearchSupport.textRefused() },
+    // Notes (PhotoNote.kt): whether the device has them (Settings.photo_notes)
+    // - only then is a photo's note asked for or written.
+    private val notesOn: () -> Boolean = { SmartSearchSupport.photoNotes.value == true },
     // Rating: true the first time it is turned on from this phone (its note says what it does then).
     private val ratingHintFirst: () -> Boolean = { RatingHint.firstTime() },
     // The photos and videos the device accepted to delete, as they were
@@ -382,6 +387,14 @@ class PhotoGalleryViewModel(
         val infoFaces: PhotoFacesInfo? = null,
         // Info's Add a person: its list, open over Info (null: closed).
         val infoAdd: InfoAdd? = null,
+        // Notes (PhotoNote.kt): each path's note as the device said
+        // (GetPhotoNote, asked as its photo shows; "" when it has none) or
+        // as it kept the one saved here - held while the viewer is open, so
+        // going back to a photo shows its note at once. A path not in it
+        // isn't known yet: no note is shown for it, nor written.
+        val notes: Map<String, String> = emptyMap(),
+        // Info's note being written (null: its field is closed).
+        val noteEdit: NoteEdit? = null,
         // Issue #194, after a jump: newer photos are still to come above
         // (the top keeps their room, RoomAbove), one of their pages is on
         // its way, or the last one failed (and is asked again meanwhile).
@@ -2135,10 +2148,13 @@ class PhotoGalleryViewModel(
         _state.value.ratingDraft?.path?.let { d -> if (d != _state.value.items[index].path) leaveRatingDraft(d) }
         photoFacesAsk++
         dropVideoCopy()
-        _state.update { it.copy(openIndex = index, videoUrl = null, infoOpen = false, infoLoading = false, infoData = null, infoFaces = null, infoAdd = null, ratingNote = null) }
+        _state.update {
+            it.copy(openIndex = index, videoUrl = null, infoOpen = false, infoLoading = false, infoData = null, infoFaces = null, infoAdd = null, noteEdit = null, ratingNote = null)
+        }
         // Alone: its neighbours wait until it is on screen (readyNeighbours).
         scope.launch { fetchHiRes(index) }
         askFavourites(index)
+        askNote(index)
     }
 
     /**
@@ -2181,9 +2197,12 @@ class PhotoGalleryViewModel(
         favouriteTaps.keys.retainAll(favouriteWanted.keys)
         favouriteSends.values.removeAll { !it.isActive }
         dropVideoCopy()
+        // The notes go with the viewer; an answer still on its way is left.
+        noteAsks.clear()
         _state.update {
             it.copy(
                 openIndex = null, hiResImages = emptyMap(), videoUrl = null, bigThumbs = emptyMap(), unplayable = emptySet(), favourites = emptyMap(), favouriteNote = null, ratingNote = null,
+                notes = emptyMap(), noteEdit = null,
                 editing = false, editError = null, editNote = null,
             )
         }
@@ -2500,7 +2519,9 @@ class PhotoGalleryViewModel(
         // spinner early.
         val ask = ++infoAsk
         fun current() = ask == infoAsk && _state.value.infoOpen && openPath() == path
-        _state.update { it.copy(infoOpen = true, infoLoading = true, infoData = null, infoFaces = null, infoAdd = null) }
+        _state.update { it.copy(infoOpen = true, infoLoading = true, infoData = null, infoFaces = null, infoAdd = null, noteEdit = null) }
+        // Its note, when the viewer's own ask brought none: Info's block waits for it.
+        askNote(idx)
         scope.launch {
             try {
                 val resp = call { it.setReqGetFileInfo(GetFileInfo.newBuilder().setPath(path)) }
@@ -2519,7 +2540,94 @@ class PhotoGalleryViewModel(
     fun closeInfo() {
         photoFacesAsk++
         infoAsk++
-        _state.update { it.copy(infoOpen = false, infoLoading = false, infoData = null, infoFaces = null, infoAdd = null) }
+        _state.update { it.copy(infoOpen = false, infoLoading = false, infoData = null, infoFaces = null, infoAdd = null, noteEdit = null) }
+    }
+
+    // ---- Notes: the open photo's note (PhotoNote.kt) ----
+
+    // The GetPhotoNote on its way for each path (its number: a later ask of
+    // the same path, after the viewer closed and opened, is another), and
+    // the openings of Info's field (NoteEdit.id).
+    private val noteAsks = HashMap<String, Int>()
+    private var noteAsk = 0
+    private var noteEdits = 0
+
+    /**
+     * The note of the photo or video at [index], as it shows: GetPhotoNote,
+     * once - not for a path whose note is known (State.notes) or already
+     * asked for, and never on a device without notes. An answer that lands
+     * after the viewer moved to another item or closed is dropped (going
+     * back asks again), and so is one for a note saved here meanwhile. No
+     * answer: no note shows, and Info's block waits - opening Info asks
+     * again.
+     */
+    private fun askNote(index: Int) {
+        if (!notesOn()) return
+        val path = _state.value.items.getOrNull(index)?.path ?: return
+        if (path in _state.value.notes || path in noteAsks) return
+        val ask = ++noteAsk
+        noteAsks[path] = ask
+        val opening = viewerClosings
+        scope.launch {
+            val resp = try {
+                call { it.setReqGetPhotoNote(GetPhotoNote.newBuilder().setPath(path)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) { null }
+            if (noteAsks[path] == ask) noteAsks.remove(path)
+            if (opening != viewerClosings || openPath() != path) return@launch
+            if (resp == null || resp.error || resp.payloadCase != RespEnvelope.PayloadCase.RESP_PHOTO_NOTE) return@launch
+            _state.update { s -> if (path in s.notes) s else s.copy(notes = s.notes + (path to resp.respPhotoNote.note)) }
+        }
+    }
+
+    /** Info's Add a note or Edit: the field opens for the open item - only once its note is known, so none is written over unseen. */
+    fun editNote() {
+        val st = _state.value
+        val path = openPath() ?: return
+        if (!notesOn() || !st.infoOpen || path !in st.notes) return
+        _state.update { it.copy(noteEdit = NoteEdit(path, ++noteEdits)) }
+    }
+
+    /** The field's Cancel: closed, the note as it was (a save on its way still lands). */
+    fun cancelNote() = _state.update { it.copy(noteEdit = null) }
+
+    /**
+     * The field's Save: [text] (at most PHOTO_NOTE_MAX characters; empty
+     * removes the note) to the device as the open item's note
+     * (SetPhotoNote), one at a time - Save waits meanwhile. Taken: the note
+     * is what the device answered (trimmed, as it keeps it), on every tile
+     * of that photo here (a note is its content's: any copy shows it), and
+     * the field closes. Refused or unanswered: the field stays with what
+     * was typed and says why (photoNoteRefusal) - in an alert when the
+     * field has closed meanwhile.
+     */
+    fun saveNote(text: String): Job? {
+        val st = _state.value
+        val item = st.openIndex?.let { st.items.getOrNull(it) } ?: return null
+        val edit = st.noteEdit?.takeIf { it.path == item.path && !it.saving } ?: return null
+        if (!notesOn()) return null
+        val paths = samePhoto(st.items, item)
+        val opening = viewerClosings
+        _state.update { it.copy(noteEdit = edit.copy(saving = true, error = null)) }
+        return scope.launch {
+            val resp = try {
+                call { it.setReqSetPhotoNote(SetPhotoNote.newBuilder().setPath(item.path).setNote(photoNoteLimited(text))) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) { null }
+            val refused = photoNoteRefusal(resp)
+            fun mine(s: State) = s.noteEdit?.id == edit.id
+            if (refused == null && resp != null) {
+                // The viewer closed (its notes went with it): only the field's state is left to settle.
+                val kept = if (opening == viewerClosings) paths.associateWith { resp.respPhotoNote.note } else emptyMap()
+                _state.update { s -> s.copy(notes = s.notes + kept, noteEdit = if (mine(s)) null else s.noteEdit) }
+                return@launch
+            }
+            val shown = mine(_state.value)
+            _state.update { s -> if (mine(s)) s.copy(noteEdit = s.noteEdit?.copy(saving = false, error = refused)) else s }
+            if (!shown && refused != null) alert(refused)
+        }
     }
 
     // Info's People: the latest GetPhotoFaces (an answer to an older one,

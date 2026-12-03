@@ -437,11 +437,13 @@ fun rememberSearchOptions(search: TopSearchViewModel, st: PhotoGalleryViewModel.
     val noFileSearch by FilesNav.noFileSearch.collectAsState()
     // Smart search's row: while it is on with its model there (release 152:
     // none while the model is still on its way) - or while Text in photos
-    // is on (release 180), which answers the words by the photos' text.
+    // is on (release 180), which answers the words by the photos' text, or
+    // on a device with notes (release 185), which always answers them.
     val smartOn by SmartSearchSupport.enabled.collectAsState()
     val smartModel by SmartSearchSupport.model.collectAsState()
     val textOn by SmartSearchSupport.textInPhotos.collectAsState()
-    val smart = SmartSearchSupport.searchable(smartOn, smartModel, textOn)
+    val notesOn by SmartSearchSupport.photoNotes.collectAsState()
+    val smart = SmartSearchSupport.searchable(smartOn, smartModel, textOn, notesOn)
     val tagIndex = remember(st.tags) { st.tags.map { it to FilesNav.fold(it) } }
     val named = remember(st.allPeople) { st.allPeople.filter { it.name.isNotBlank() }.map { it to FilesNav.fold(it.name.trim()) } }
     val query = search.query

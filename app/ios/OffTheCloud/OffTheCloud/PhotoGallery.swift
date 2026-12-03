@@ -628,6 +628,12 @@ final class PhotoGalleryVM: ObservableObject {
         didSet { watchFavourites() }
     }
     private var favouritesWatch: AnyCancellable?
+    /// The viewer's notes (PhotoNotes.swift): what the device answered for
+    /// the items this viewer showed, until it closes.
+    let notes = PhotoNotesModel()
+    /// Whether the device keeps notes (Settings.photo_notes). Tests decide
+    /// in the device's place.
+    var hasNotes: @MainActor () -> Bool = { SmartSearchSupport.shared.hasNotes }
 
     // MARK: Rating (Rating.swift)
     /// Sort by and Show in a collection whose Rating is on; back to Date
@@ -1067,7 +1073,8 @@ final class PhotoGalleryVM: ObservableObject {
     /// Smart search: the photos that best match these words, within the
     /// other chips. Only while it is on (a device without it would answer
     /// the whole library) and its model is there - or while Text in photos
-    /// is on, which answers them by the photos' text (release 180).
+    /// is on, which answers them by the photos' text (release 180), or on
+    /// a device with notes, which answers them by the notes (release 185).
     func searchText(_ typed: String) {
         guard SmartSearchSupport.shared.searchable, let t = SmartSearchSupport.text(typed), t != smartText else { return }
         smartText = t
@@ -2807,6 +2814,8 @@ final class PhotoGalleryVM: ObservableObject {
         }
         // Its heart, and its neighbours' for the swipe.
         askFavourites()
+        // Its note, for the caption (PhotoNotes.swift).
+        askNote()
         // In a rated collection: the comment typed for the photo before is
         // saved, the box holds this one's (Rating.swift).
         ratingOpened()
@@ -2824,6 +2833,7 @@ final class PhotoGalleryVM: ObservableObject {
         videoPlayer?.pause()
         videoPlayer = nil
         playerWatch = []
+        notes.closed()
         dropUnfavourited()
         // The comment typed is saved; sorted or filtered by rating, the
         // grid again (Rating.swift).
@@ -3100,6 +3110,9 @@ final class PhotoGalleryVM: ObservableObject {
         }
         closeFaceAdd()
         Task { await loadInfoFaces() }
+        // Its note, if the viewer's own question got no answer: Info's
+        // first block shows and edits it.
+        askNote()
     }
     func closeInfo() {
         infoAsk &+= 1
@@ -4367,7 +4380,8 @@ struct PhotoGalleryView: View {
             memories.appeared()
         }
         // Neither Smart search nor Text in photos answers the words any
-        // more (turned off here or on another app): they go.
+        // more (turned off here or on another app), on a device without
+        // notes: they go.
         .onChange(of: smartSearch.searchable) { _, on in
             if !on { vm.clearSmartText() }
         }
@@ -5681,7 +5695,7 @@ struct ImageModal: View {
             if let url = vm.shareURL { ActivityView(items: [url]) }
         }
         .sheet(isPresented: $vm.infoOpen) {
-            FileInfoView(vm: vm)
+            FileInfoView(vm: vm, notes: vm.notes)
         }
         // Its menu's Not this person and Someone else… (PersonMove.swift).
         .modifier(PersonActionsPresenter(vm: vm, from: .viewer))
@@ -5948,67 +5962,87 @@ struct ImageModal: View {
 
     @ViewBuilder
     private func page(_ i: Int, size: CGSize) -> some View {
-        ZStack {
-            if vm.items.indices.contains(i) {
-                let item = vm.items[i]
-                if i == vm.openIndex, let player = vm.videoPlayer {
-                    // Issue #106: plays in the viewer, filling it the same
-                    // way a photo does, starting on its own.
-                    VideoPlayer(player: player)
-                        .modifier(ViewerPaging(vm: vm))
-                        .onAppear {
-                            // The app starts in .ambient (for the muted
-                            // feed), which the ringer switch silences - a
-                            // video opened here is meant to be heard.
-                            Task.detached(priority: .userInitiated) {
-                                let session = AVAudioSession.sharedInstance()
-                                try? session.setCategory(.playback)
-                                try? session.setActive(true)
+        let shown = vm.items.indices.contains(i) ? vm.items[i] : nil
+        let video = shown?.mime.hasPrefix("video/") ?? false
+        // A video's note is a line above the player, which gets that much
+        // smaller: over it, top or bottom, it would cover the player's own
+        // controls. Always in this stack, so the player under it is the
+        // same view (and goes on playing) when the note comes.
+        VStack(spacing: 0) {
+            if let shown, video, i == vm.openIndex {
+                PhotoNoteCaption(vm: vm, notes: vm.notes, path: shown.path)
+            }
+            ZStack {
+                if vm.items.indices.contains(i) {
+                    let item = vm.items[i]
+                    if i == vm.openIndex, let player = vm.videoPlayer {
+                        // Issue #106: plays in the viewer, filling it the same
+                        // way a photo does, starting on its own.
+                        VideoPlayer(player: player)
+                            .modifier(ViewerPaging(vm: vm))
+                            .onAppear {
+                                // The app starts in .ambient (for the muted
+                                // feed), which the ringer switch silences - a
+                                // video opened here is meant to be heard.
+                                Task.detached(priority: .userInitiated) {
+                                    let session = AVAudioSession.sharedInstance()
+                                    try? session.setCategory(.playback)
+                                    try? session.setActive(true)
+                                }
+                                player.play()
                             }
-                            player.play()
-                        }
-                        .onDisappear { player.pause() }
-                } else if let img = picture(of: item) {
-                    // Until the full size comes, the grid's small tile;
-                    // where the thumbnail stays (the full size failed or
-                    // can't be decoded, a video that can't be fetched or
-                    // played), the big one, asked for then
-                    // (PhotoGalleryVM.thumbnailStays).
-                    Image(uiImage: img)
-                        .resizable()
-                        .scaledToFit()
-                        // VoiceOver: said as its tile is, and paged through
-                        // as a swipe does it (ViewerPaging).
-                        .accessibilityLabel(PhotoMonths.tileLabel(video: item.mime.hasPrefix("video/"), date: item.created))
-                        .accessibilityAddTraits(.isImage)
-                        .modifier(ViewerPaging(vm: vm))
-                        // On the photo's own frame, so it sits in the
-                        // picture's corner rather than the black margin,
-                        // and before the pinch so zooming doesn't grow it.
-                        .overlay(alignment: .bottomTrailing) {
-                            if showsLowRes(item) {
-                                LowResBadge(loading: !vm.hiResFailed.contains(item.path))
-                                    .padding(12)
+                            .onDisappear { player.pause() }
+                    } else if let img = picture(of: item) {
+                        // Until the full size comes, the grid's small tile;
+                        // where the thumbnail stays (the full size failed or
+                        // can't be decoded, a video that can't be fetched or
+                        // played), the big one, asked for then
+                        // (PhotoGalleryVM.thumbnailStays).
+                        Image(uiImage: img)
+                            .resizable()
+                            .scaledToFit()
+                            // VoiceOver: said as its tile is, and paged through
+                            // as a swipe does it (ViewerPaging).
+                            .accessibilityLabel(PhotoMonths.tileLabel(video: item.mime.hasPrefix("video/"), date: item.created))
+                            .accessibilityAddTraits(.isImage)
+                            .modifier(ViewerPaging(vm: vm))
+                            // On the photo's own frame, so it sits in the
+                            // picture's corner rather than the black margin,
+                            // and before the pinch so zooming doesn't grow it.
+                            .overlay(alignment: .bottomTrailing) {
+                                if showsLowRes(item) {
+                                    LowResBadge(loading: !vm.hiResFailed.contains(item.path))
+                                        .padding(12)
+                                }
                             }
-                        }
-                        .scaleEffect(i == vm.openIndex ? pinchScale : 1, anchor: pinchAnchor)
-                        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: pinchScale)
-                        // Simultaneous so pinching isn't swallowed by the
-                        // strip's drag.
-                        .simultaneousGesture(
-                            MagnifyGesture()
-                                .updating($pinchScale) { value, state, _ in state = value.magnification }
-                                .updating($pinchAnchor) { value, state, _ in state = value.startAnchor }
-                        )
-                } else if !unplayable(i) {
-                    ProgressView().tint(.white)
+                            .scaleEffect(i == vm.openIndex ? pinchScale : 1, anchor: pinchAnchor)
+                            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: pinchScale)
+                            // Simultaneous so pinching isn't swallowed by the
+                            // strip's drag.
+                            .simultaneousGesture(
+                                MagnifyGesture()
+                                    .updating($pinchScale) { value, state, _ in state = value.magnification }
+                                    .updating($pinchAnchor) { value, state, _ in state = value.startAnchor }
+                            )
+                    } else if !unplayable(i) {
+                        ProgressView().tint(.white)
+                    }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(width: size.width, height: size.height)
         .overlay(alignment: .bottom) {
             if unplayable(i) {
                 VideoUnplayable { vm.retryVideo() }
+            }
+        }
+        // A photo's note: over its bottom edge, above the rating panel and
+        // the buttons under the strip. Not while it is pinched larger: the
+        // band would cover what is being looked at.
+        .overlay(alignment: .bottom) {
+            if let shown, !video, i == vm.openIndex, pinchScale == 1 {
+                PhotoNoteCaption(vm: vm, notes: vm.notes, path: shown.path)
             }
         }
         // The neighbours wait off screen for the drag: only the open one is
@@ -6115,9 +6149,12 @@ private struct LowResBadge: View {
 /// text the device read in the photo under Text in this photo, with Copy
 /// (release 180, TextInPhotos.swift); the photo's or video's people after
 /// it, under People (PhotoFaces.swift); and last, at the bottom, where it
-/// is stored, under Stored at (issue #213, PhotoPathsSection).
+/// is stored, under Stored at (issue #213, PhotoPathsSection). Before all
+/// of it, on a device with notes, the photo's or video's note (release
+/// 185, PhotoNotes.swift), there as soon as Info opens.
 private struct FileInfoView: View {
     @ObservedObject var vm: PhotoGalleryVM
+    @ObservedObject var notes: PhotoNotesModel
     /// The face whose × was tapped, while Not this person's question asks.
     @State private var faceAsk: PhotoFaceRow?
     @Environment(\.dismiss) private var dismiss
@@ -6126,59 +6163,77 @@ private struct FileInfoView: View {
         let people = vm.infoFaces
         // Compressed on the device: said in place of Revert to Original.
         let compressed = vm.openItem.map(CompressRules.compressedNote) ?? false
+        // The note's block doesn't wait for the details: with it the list
+        // shows at once, the details' spinner a row of it. It does wait for
+        // the device to say what the note is (as Android and the web), so
+        // Add a note never writes over one not yet seen.
+        let notePath = vm.noteOffered ? vm.openPath.flatMap { notes.known[$0] != nil ? $0 : nil } : nil
         NavigationStack {
             Group {
-                if vm.infoLoading {
+                if vm.infoLoading && notePath == nil {
                     ProgressView()
-                } else if vm.infoData == nil && !people.shown && !compressed {
+                } else if vm.infoData == nil && !people.shown && !compressed && notePath == nil {
                     Text(S.appPhotosViewerInfoNone).foregroundColor(.secondary)
                 } else {
                     List {
-                        if compressed {
+                        if let notePath {
+                            PhotoNoteSection(note: notes.note(notePath)) { typed in
+                                await notes.save(notePath, typed)
+                            }
+                            .id(notePath)
+                        }
+                        if vm.infoLoading {
                             Section {
-                                Text(S.appFilesCompressCompressedNote)
-                                    .foregroundColor(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                ProgressView()
+                                    .frame(maxWidth: .infinity)
                             }
-                        }
-                        Section {
-                            if let info = vm.infoData {
-                                details(info)
-                            } else {
-                                Text(S.appPhotosViewerInfoNone).foregroundColor(.secondary)
+                        } else {
+                            if compressed {
+                                Section {
+                                    Text(S.appFilesCompressCompressedNote)
+                                        .foregroundColor(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
                             }
-                        }
-                        // Text in photos: what the device read in it, after
-                        // the details and before the people, as on Android.
-                        if let text = PhotoText.shown(vm.infoData) {
-                            PhotoTextSection(text: text)
-                        }
-                        // After the details and the text, as on Android and
-                        // the web: faces that come after the details move
-                        // nothing above them.
-                        if people.shown {
-                            PhotoFacesSection(
-                                rows: people.rows,
-                                adds: people.adds,
-                                removing: vm.faceRemoving,
-                                open: { vm.showFacePerson($0.person) },
-                                remove: { f in
-                                    // Someone added by hand goes at once:
-                                    // the question is about face
-                                    // recognition, and Add puts them back.
-                                    if f.byHand {
-                                        Task { await vm.removeFace(f) }
-                                    } else {
-                                        faceAsk = f
-                                    }
-                                },
-                                add: { vm.openFaceAdd() }
-                            )
-                        }
-                        // Where it is stored: the last block, after the
-                        // people, as on Android and the web.
-                        if let paths = PhotoPaths.shown(vm.infoData) {
-                            PhotoPathsSection(paths: paths)
+                            Section {
+                                if let info = vm.infoData {
+                                    details(info)
+                                } else {
+                                    Text(S.appPhotosViewerInfoNone).foregroundColor(.secondary)
+                                }
+                            }
+                            // Text in photos: what the device read in it, after
+                            // the details and before the people, as on Android.
+                            if let text = PhotoText.shown(vm.infoData) {
+                                PhotoTextSection(text: text)
+                            }
+                            // After the details and the text, as on Android and
+                            // the web: faces that come after the details move
+                            // nothing above them.
+                            if people.shown {
+                                PhotoFacesSection(
+                                    rows: people.rows,
+                                    adds: people.adds,
+                                    removing: vm.faceRemoving,
+                                    open: { vm.showFacePerson($0.person) },
+                                    remove: { f in
+                                        // Someone added by hand goes at once:
+                                        // the question is about face
+                                        // recognition, and Add puts them back.
+                                        if f.byHand {
+                                            Task { await vm.removeFace(f) }
+                                        } else {
+                                            faceAsk = f
+                                        }
+                                    },
+                                    add: { vm.openFaceAdd() }
+                                )
+                            }
+                            // Where it is stored: the last block, after the
+                            // people, as on Android and the web.
+                            if let paths = PhotoPaths.shown(vm.infoData) {
+                                PhotoPathsSection(paths: paths)
+                            }
                         }
                     }
                 }

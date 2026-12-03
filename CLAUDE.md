@@ -6330,6 +6330,27 @@ and its success through a stand-in for the three funnel commands, the key never 
 command line (sampled every 5 ms), the journal, the logs or `/run`; a symlink as the key, a FIFO as
 the request, a word off the list and 15 requests in a row; install.sh re-run from the branch.
 
+**Notes** (owner, 2026-12-04, "it should be possible to add notes to the photos and we should be
+able to see them when the photo is open or search by the added note"; release 185,
+`files_manager/photo_notes.go`, `dao/photo_notes.go`, `scripts/updates/185.sh`): a user writes a
+note on a photo or video of their own library. It belongs to the content (`photo_notes`, by hash,
+sealed with the user's key as a photo's text is), so every copy shows it; an edit, a revert or a
+compress that takes the content's place carries it (`dao.moveMembershipsIfGone`), and it goes with
+the content's last copy. Never part of a shared link or a post. Protocol: `GetPhotoNote{path}` and
+`SetPhotoNote{path, note}` both answer `PhotoNote` (the device trims the note and keeps 2000
+characters; "" removes it; a demo device refuses the write), and `Settings.photo_notes` is true on
+every device that has them. `SearchPhotos.text` finds the notes first (`noteMatches`, matched as a
+photo's text is and ranked over it), so a device with notes always answers a text: it is never
+refused with `smart_search_off` and its like any more, and the apps always offer "Search photos
+for …" there. Clients (the same rules in all three: `web/src/components/photoNote.ts` and
+`photoNoteViews.tsx`, iOS `PhotoNotes.swift`, Android `ui/gallery/PhotoNote.kt`): the viewer asks
+for the note of the item on screen, in the user's own library only (where the heart is), and shows
+it as a two-line caption over the photo (clear of a video's controls) that opens Info; Info's
+first block shows it whole with Edit, or Add a note, once the device said what the note is (so one
+not yet seen is never written over). Tests: `files_manager/photo_notes_test.go`,
+`updater/release185_test.go`, `node web/scripts/photo-notes-test.mjs`, `PhotoNotesTests.swift`,
+`PhotoNoteTest.kt`. Not looked at on a real phone yet when written.
+
 **Automatic updates** (owner, 2026-11-14; `updater/auto.go`, `auto_test.go`): on unless the
 owner turns them off, the main instance checks every 12 hours (`cAutoEvery`; first look 5 minutes
 after start, then a look every 10) and, with a release pending, starts the update as the button

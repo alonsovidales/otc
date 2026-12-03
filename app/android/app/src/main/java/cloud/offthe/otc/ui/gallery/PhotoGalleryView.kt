@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.offset
@@ -81,6 +82,7 @@ import cloud.offthe.otc.ui.common.Toast
 import kotlinx.coroutines.delay
 import androidx.compose.material3.AlertDialog
 import cloud.offthe.otc.data.FaceRecognition
+import cloud.offthe.otc.data.SmartSearchSupport
 import cloud.offthe.otc.data.MemoriesSupport
 import cloud.offthe.otc.i18n.appPhotosSmartSearchReading
 import cloud.offthe.otc.data.PlacesSupport
@@ -2187,6 +2189,11 @@ internal fun ImageModal(vm: PhotoGalleryViewModel, st: PhotoGalleryViewModel.Sta
     val openRating = st.items.getOrNull(idx)?.let { st.ratings[it.path] }
     var ratingSheet by remember { mutableStateOf(false) }
     LaunchedEffect(rates) { if (!rates) ratingSheet = false }
+    // Notes (PhotoNote.kt), on a device that has them: the open item's
+    // note over the foot of the photo, and Info's first block.
+    val notesOn by SmartSearchSupport.photoNotes.collectAsState()
+    val openNote = openItem?.let { st.notes[it.path] }
+    val noteCaption = photoNoteCaption(notesOn, openNote)
     val pagerState = rememberPagerState(initialPage = idx) { st.items.size }
     // By the photo, not its place: newer ones landing above it (issue #194) leave it open.
     val pageKey: (Int) -> Any = { st.items.getOrNull(it)?.id ?: it }
@@ -2240,8 +2247,20 @@ internal fun ImageModal(vm: PhotoGalleryViewModel, st: PhotoGalleryViewModel.Sta
                             personMenu?.invoke()
                             if (rates) ViewerRatingButton(openRating) { ratingSheet = true }
                         }
-                        HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxHeight(), beyondViewportPageCount = 1, key = pageKey) { page ->
-                            ViewerPage(vm, st, page, isCurrent = page == idx)
+                        Box(Modifier.weight(1f).fillMaxHeight()) {
+                            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 1, key = pageKey) { page ->
+                                ViewerPage(vm, st, page, isCurrent = page == idx)
+                            }
+                            // The note, over the foot of the photo - above
+                            // a playing video's own controls, which sit
+                            // there; the stars and the actions are below
+                            // the photo. A tap opens Info, where all of it is.
+                            noteCaption?.let { note ->
+                                PhotoNoteCaption(
+                                    note, onOpen = vm::openInfo,
+                                    Modifier.align(Alignment.BottomCenter).padding(bottom = if (st.videoUrl != null) VIDEO_CONTROLS_ROOM else 0.dp),
+                                )
+                            }
                         }
                         // Trailing column: close at the top, share, save and
                         // delete in the middle, under the right thumb.
@@ -2357,6 +2376,8 @@ internal fun ImageModal(vm: PhotoGalleryViewModel, st: PhotoGalleryViewModel.Sta
     ) {
         FileInfoView(
             st.infoLoading, st.infoData, infoFaces, busy = st.preparing != null, compressed = PhotoEdit.compressedNote(openItem),
+            note = photoNoteBlock(notesOn, openNote, editing = st.noteEdit != null && st.noteEdit.path == openItem?.path), noteEdit = st.noteEdit,
+            onEditNote = vm::editNote, onSaveNote = { vm.saveNote(it) }, onCancelNote = vm::cancelNote,
             onShowPerson = { f -> vm.closeInfo(); vm.closeModal(); PersonNav.show(f.personId) },
             onRemoveFace = { f -> if (f.byHand) vm.removeInfoFace(f) else confirmFace = f },
             onAddPerson = vm::openInfoAdd,
@@ -2736,8 +2757,13 @@ private fun PhotoPathsSection(paths: List<String>) {
     }
 }
 
+/** The room a playing video's own controls take at its foot (the player's bar and its progress line): the note sits above it. */
+private val VIDEO_CONTROLS_ROOM = 104.dp
+
 /**
- * The viewer's Info: the photo's details ([info], [loading] while they
+ * The viewer's Info: first the note ([note], PhotoNoteSection - there as
+ * soon as Info opens, not waiting for the details; null on a device
+ * without notes), then the photo's details ([info], [loading] while they
  * come), the text the device read in it (Text in photos, release 180:
  * PhotoTextSection), under them its People ([faces], PhotoFacesSection)
  * once the details are in, and last where it is stored (issue #213:
@@ -2748,16 +2774,19 @@ private fun PhotoPathsSection(paths: List<String>) {
 @Composable
 private fun FileInfoView(
     loading: Boolean, info: FileExifInfo?, faces: PhotoFacesInfo?, busy: Boolean, compressed: Boolean,
+    note: NoteBlock?, noteEdit: NoteEdit?, onEditNote: () -> Unit, onSaveNote: (String) -> Unit, onCancelNote: () -> Unit,
     onShowPerson: (PhotoFace) -> Unit, onRemoveFace: (PhotoFace) -> Unit, onAddPerson: () -> Unit,
 ) {
     val context = LocalContext.current
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
+    // imePadding: the note's field and its Save stay above the keyboard.
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(16.dp)) {
         Text(S.appPhotosViewerInfoTitle().resolve(), style = MaterialTheme.typography.titleMedium)
         if (compressed) Text(
             S.appFilesCompressCompressedNote().resolve(), style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp),
         )
         Spacer(Modifier.height(12.dp))
+        if (note != null) PhotoNoteSection(note, noteEdit, onEdit = onEditNote, onSave = onSaveNote, onCancel = onCancelNote)
         when {
             loading -> CircularProgressIndicator()
             info == null -> Text(S.appPhotosViewerInfoNone().resolve(), color = MaterialTheme.colorScheme.onSurfaceVariant)
