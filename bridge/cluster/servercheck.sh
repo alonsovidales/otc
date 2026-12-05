@@ -12,6 +12,11 @@
 #                             scheduled run; a run by hand only notifies)
 #   servercheck.sh --accept   take the current fingerprints as the baseline
 #                             (after a change you made on purpose)
+#   servercheck.sh --deployed <host> <fingerprint key> <local file>
+#                             note that a deploy from this Mac installed
+#                             this file there (bridge/makefile does it):
+#                             the next check takes that change, and only
+#                             that one, into the baseline by itself
 set -uo pipefail
 
 HOSTS=(bridge1 bridge2 redis)
@@ -21,7 +26,20 @@ HOSTS=(bridge1 bridge2 redis)
 MAILTO=vidales.miguelez@gmail.com
 DIR="$HOME/Library/Application Support/otc-servercheck"
 LOGDIR="$HOME/Library/Logs/otc-servercheck"
-mkdir -p "$DIR/baseline" "$LOGDIR"
+mkdir -p "$DIR/baseline" "$DIR/deployed" "$LOGDIR"
+# What the deploys from this Mac installed, per host: "key<TAB>hash" lines,
+# the hash taken here from the local file, never from the server. A deploy
+# changes our binaries every time, and each change was reported as a
+# changed fingerprint until someone ran --accept: the alarm was on in
+# nearly every report, so it said nothing. A file on the server that is
+# anything else than what was deployed is still reported.
+if [ "${1:-}" = --deployed ]; then
+  [ $# -eq 4 ] && [ -f "$4" ] || { echo "usage: servercheck.sh --deployed <host> <fingerprint key> <local file>" >&2; exit 2; }
+  f="$DIR/deployed/$2"; touch "$f"
+  hash=$(shasum -a 256 < "$4" | cut -c1-16)
+  { awk -F'\t' -v k="$3" '$1 != k' "$f"; printf '%s\t%s\n' "$3" "$hash"; } > "$f.new" && mv "$f.new" "$f"
+  exit 0
+fi
 STAMP=$(date +%Y%m%d-%H%M)
 REPORT="$LOGDIR/$STAMP.txt"
 ACCEPT=0; MAIL=0
@@ -222,6 +240,17 @@ check_host() {
       LC_ALL=C sort -o "$base" "$base"
       say "  (fingerprint lines of a new kind taken into the baseline:$adopted)"
     fi
+    # What a deploy from this Mac installed (--deployed): a line that is
+    # now exactly that goes into the baseline, noted in the report.
+    local dkey dhash taken=""
+    while IFS=$'\t' read -r dkey dhash; do
+      [ -n "$dkey" ] && [ -n "$dhash" ] || continue
+      grep -qxF "$dkey"$'\t'"$dhash" "$cur" || continue
+      grep -qxF "$dkey"$'\t'"$dhash" "$base" && continue
+      { awk -F'\t' -v k="$dkey" '$1 != k' "$base"; printf '%s\t%s\n' "$dkey" "$dhash"; } | LC_ALL=C sort > "$base.new" && mv "$base.new" "$base"
+      taken="$taken ${dkey##*/}"
+    done < <(cat "$DIR/deployed/$host" 2>/dev/null)
+    [ -n "$taken" ] && say "  (deployed from this Mac, taken into the baseline:$taken)"
     # The baseline sorted again too, so one saved under another locale
     # still compares line for line.
     local d; d=$(diff <(LC_ALL=C sort "$base") "$cur")
@@ -239,10 +268,22 @@ for h in "${HOSTS[@]}"; do check_host "$h"; done
 
 # From outside: the public surface.
 say ""; say "== from outside"
-for u in https://off-the.cloud/ https://cala.off-the.cloud/ https://pit.off-the.cloud/; do
-  code=$(curl -s -o /dev/null -m 20 -w "%{http_code}" "$u"); say "  $u: $code"
-  [ "$code" = 200 ] || bad "$u answers $code"
+code=$(curl -s -o /dev/null -m 20 -w "%{http_code}" https://off-the.cloud/); say "  https://off-the.cloud/: $code"
+[ "$code" = 200 ] || bad "https://off-the.cloud/ answers $code"
+# The devices behind the bridge: a 503 is a device that is switched off or
+# offline at its home, which says nothing about the servers. Reaching one
+# shows the bridge relays, so it is a problem only when none answers, or
+# when one answers anything else.
+dev_ok=0; dev_off=""
+for u in https://cala.off-the.cloud/ https://pit.off-the.cloud/; do
+  code=$(curl -s -o /dev/null -m 20 -w "%{http_code}" "$u")
+  case $code in
+    200) dev_ok=1; say "  $u: 200" ;;
+    503) dev_off="$dev_off $u"; say "  $u: 503 (the device is not connected)" ;;
+    *)   say "  $u: $code"; bad "$u answers $code" ;;
+  esac
 done
+[ $dev_ok -eq 1 ] || [ -z "$dev_off" ] || bad "no device answers through the bridge:$dev_off"
 for ip in 37.187.141.41 149.202.83.7; do
   code=$(curl -s -o /dev/null -m 20 -w "%{http_code}" --resolve off-the.cloud:443:$ip https://off-the.cloud/); say "  node $ip: $code"
   if [ "$code" != 200 ]; then bad "node $ip answers $code"; continue; fi

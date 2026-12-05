@@ -208,8 +208,14 @@ Reports: `~/Library/Logs/otc-servercheck/` (`latest.txt`, a month kept); a
 macOS notification on any problem; each report emailed through Gmail when
 a Gmail app password is in the Keychain (its spaces don't matter):
 `security add-generic-password -s otc-servercheck-smtp -a vidales.miguelez@gmail.com -w`.
-After a change made on purpose (a new port, a key, a deployed binary):
-`bash bridge/cluster/servercheck.sh --accept`. The launchd job runs the
+After a change made on purpose (a new port, a key):
+`bash bridge/cluster/servercheck.sh --accept`. A deploy needs none:
+`make bridge` and `make fleet` note what they installed (`servercheck.sh
+--deployed`, the hash of the local file, kept on the Mac beside the
+baseline), and the next check takes a binary or fleet unit that is exactly
+that into the baseline, with a line in the report; anything else in its
+place is reported as before. A device address that answers 503 (the device
+is off or offline) is only noted, unless no device answers at all. The launchd job runs the
 script straight from this checkout, so an update that widens the
 fingerprint reaches the next scheduled run: lines of a kind the baseline
 has none of yet (the `unit:`/`unit_link:` lines, the first time) are taken
