@@ -139,4 +139,13 @@ class SyncRulesTest {
         assertEquals("FileNotFoundException", PhotoSync.logged(java.io.FileNotFoundException("/storage/emulated/0/DCIM/Camera/IMG_1234.jpg: open failed")))
         assertEquals("RequestError(code=storage_full)", PhotoSync.logged(OTCConnection.RequestError("no room for IMG_1234.jpg", "storage_full")))
     }
+
+    @Test fun syncDirKeepsThePhonesFolders() {
+        val b = "/android/x/"
+        assertEquals("/android/x/DCIM/Camera/", PhotoSync.syncDir(b, "DCIM/Camera/"))
+        assertEquals("/android/x/Pictures/WhatsApp/Sent/", PhotoSync.syncDir(b, "Pictures//WhatsApp/./Sent"))
+        assertEquals("/android/x/a/b/", PhotoSync.syncDir(b, "../a/../b/"))
+        assertEquals(b, PhotoSync.syncDir(b, null))
+        assertEquals(b, PhotoSync.syncDir(b, ""))
+    }
 }

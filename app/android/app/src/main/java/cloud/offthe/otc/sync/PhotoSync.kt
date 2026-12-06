@@ -23,6 +23,7 @@ import cloud.offthe.otc.net.sizeMatches
 import cloud.offthe.otc.proto.HasFile
 import cloud.offthe.otc.proto.LinkFile
 import cloud.offthe.otc.proto.File as PbFile
+import cloud.offthe.otc.proto.DelFile
 import cloud.offthe.otc.proto.ListFiles
 import cloud.offthe.otc.proto.RespEnvelope
 import cloud.offthe.otc.data.DeviceChange
@@ -66,7 +67,7 @@ object PhotoSync {
     // time); addedSec is DATE_ADDED, the column the watermark is compared to.
     // size is MediaStore's SIZE, 0 when unknown; bucketId its folder's.
     // saved: in a folder the viewer's Save writes to (PhotoFolders.isSaved).
-    data class Asset(val id: Long, val uri: Uri, val name: String, val mime: String, val dateAddedMs: Long, val isVideo: Boolean, val addedSec: Long = 0, val size: Long = 0, val bucketId: Long? = null, val saved: Boolean = false)
+    data class Asset(val id: Long, val uri: Uri, val name: String, val mime: String, val dateAddedMs: Long, val isVideo: Boolean, val addedSec: Long = 0, val size: Long = 0, val bucketId: Long? = null, val saved: Boolean = false, val relativePath: String? = null)
 
     private const val maxConcurrentUploads = 3
     // The otc_sync keys of the one-off passes (wiped at Log Out, not backed up).
@@ -81,6 +82,24 @@ object PhotoSync {
      * watermark past the videos taken then. Not a BUCKET_ID (those are numbers).
      */
     const val VIDEOS = "videos"
+    /**
+     * In backfill(): once, for a phone that synced flat before folders were kept
+     * (syncDir): every asset since the floor is linked at its folder and its flat
+     * copy deleted. Not a BUCKET_ID.
+     */
+    const val FOLDERS = "folders"
+    private const val FOLDERS_DONE = "foldersLaidOut"
+
+    /**
+     * Pure: the device folder an asset syncs to under [base] ("/android/<id>/"):
+     * its MediaStore RELATIVE_PATH ("DCIM/Camera/"), so the phone's folder
+     * structure is kept. Empty, ".", ".." names are dropped (the device refuses
+     * them); no path is [base] itself, as before.
+     */
+    fun syncDir(base: String, relativePath: String?): String {
+        val parts = relativePath.orEmpty().split('/').filter { it.isNotEmpty() && it != "." && it != ".." && '\u0000' !in it }
+        return if (parts.isEmpty()) base else base + parts.joinToString("/") + "/"
+    }
     private val syncing = AtomicBoolean(false)
     /** A sync is going (in front, or a WorkManager run in this process). */
     val isSyncing: Boolean get() = syncing.get()
@@ -236,6 +255,13 @@ object PhotoSync {
         runForegroundAsync()
     }
 
+    /** Once per install: a phone that has synced before moves its flat copies into folders (FOLDERS); a first sync has none. */
+    private fun queueFoldersOnce() = synchronized(watermarkLock) {
+        if (prefs.getBoolean(FOLDERS_DONE, false)) return@synchronized
+        if (!AssetSyncCache.isEmpty()) setBackfill(backfill() + FOLDERS)
+        prefs.edit().putBoolean(FOLDERS_DONE, true).apply()
+    }
+
     /** A folder turned off again before its pass ran. */
     fun dropBackfill(id: String) { synchronized(watermarkLock) { setBackfill(backfill() - id) } }
 
@@ -382,7 +408,7 @@ object PhotoSync {
                 val base = if (isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
                 val taken = c.getLong(5).takeIf { it > 0 } ?: c.getLong(3) * 1000
                 out += Asset(id, ContentUris.withAppendedId(base, id), c.getString(1) ?: "file", c.getString(2) ?: "application/octet-stream", taken, isVideo, addedSec = c.getLong(3), size = c.getLong(6),
-                    bucketId = if (c.isNull(7)) null else c.getLong(7), saved = PhotoFolders.isSaved(c.getString(8)))
+                    bucketId = if (c.isNull(7)) null else c.getLong(7), saved = PhotoFolders.isSaved(c.getString(8)), relativePath = c.getString(8))
             }
         }
         return out
@@ -533,6 +559,22 @@ object PhotoSync {
     private const val tag = "OTC/PhotoSync"
 
     /**
+     * FOLDERS pass: the asset is now at [to]; delete its old flat copy (plain
+     * name, or the collision name) only if the device holds this very hash
+     * there - DelFile.hash refuses otherwise ("changed"). Best effort: no flat
+     * copy, or a refusal, leaves things as they are.
+     */
+    private suspend fun dropFlatCopy(asset: Asset, baseDir: String, to: String) {
+        val hash = AssetSyncCache.hash(asset.id.toString()) ?: return
+        val clean = asset.name.replace("/", "_")
+        for (flat in listOf("$baseDir$clean", altPath(baseDir, clean, asset.id))) {
+            if (flat == to) continue
+            try { OTCConnection.request { it.setReqDelFile(DelFile.newBuilder().setPath(flat).setHash(hash)) } }
+            catch (e: CancellationException) { throw e } catch (e: Exception) { Log.i(tag, "flat copy of ${asset.id} kept: ${logged(e)}") }
+        }
+    }
+
+    /**
      * A19: what a failure goes into the log as - ids and kinds, never a
      * photo's name or a path, which a file's own exception can carry in its
      * message (release builds log at WARN too). The device's refusals say
@@ -595,8 +637,9 @@ object PhotoSync {
         videos: ((Long) -> List<A>)? = null, fetch: (Long, Set<String>?) -> List<A>,
     ): List<A> {
         val out = mutableListOf<A>()
-        val folders = taken - CATCH_UP - VIDEOS
+        val folders = taken - CATCH_UP - VIDEOS - FOLDERS
         if (folders.isNotEmpty()) out += fetch(0, folders)
+        if (FOLDERS in taken && floor != null) out += fetch(floor, null)
         if (CATCH_UP in taken && floor != null) out += fetch(floor, null)
         // Include videos turned back on: the videos since the floor, as the
         // catch-up (none with no floor known).
@@ -753,6 +796,7 @@ object PhotoSync {
             it.id in foundIds && it.id !in freshIds && (includeVideos || !it.isVideo) && (it.bucketId == null || it.bucketId !in skippedBuckets)
         }
         // Before the progress starts, so its total covers both.
+        queueFoldersOnce()
         val taken = backfill()
         val pass = oneOffPass(taken, includeVideos, skipped, assets, gen, wgen)
         val retriedIds = retried.mapTo(HashSet()) { it.id }
@@ -768,14 +812,18 @@ object PhotoSync {
             Log.i(tag, "a big backup: ${queued shr 20} MB to send")
             SyncScheduler.runLong()
         }
-        val targetDir = "/android/${secrets.deviceId.value}/"
+        val baseDir = "/android/${secrets.deviceId.value}/"
+        val moving = FOLDERS in taken
         // A9: only for a big run, or a phone that has synced nothing yet
         // (needsListing) - every resume and new photo starts a run, almost
         // always with a photo or two, and the listing holds every photo this
         // phone ever synced. A small run goes by each asset's hash instead.
         val known: Map<String, PbFile> = if (!needsListing(total, AssetSyncCache.isEmpty())) emptyMap() else try {
-            val resp = OTCConnection.request { it.setReqListFiles(ListFiles.newBuilder().setPath(targetDir)) }
-            if (resp.payloadCase == RespEnvelope.PayloadCase.RESP_LIST_OF_FILES) resp.respListOfFiles.filesList.associateBy { it.path } else emptyMap()
+            val dirs = sequenceOf(assets, retried, oneOff).flatten().mapTo(sortedSetOf(baseDir)) { syncDir(baseDir, it.relativePath) }
+            dirs.flatMap { dir ->
+                val resp = OTCConnection.request { it.setReqListFiles(ListFiles.newBuilder().setPath(dir)) }
+                if (resp.payloadCase == RespEnvelope.PayloadCase.RESP_LIST_OF_FILES) resp.respListOfFiles.filesList else emptyList()
+            }.associateBy { it.path }
         } catch (e: CancellationException) { throw e } catch (e: Exception) { emptyMap() }
 
         var idx = 0
@@ -794,13 +842,14 @@ object PhotoSync {
                         val bucket = asset.bucketId?.toString()
                         if (bucket != null && bucket in secrets.skippedFolders.value) { cutShort += bucket; return@async Sent.Done }
                         UploadModel.step(asset.name, position - 1, total)
-                        uploadIfNeeded(
-                            asset, targetDir, known, cacheEpoch,
+                        val landed = uploadIfNeeded(
+                            asset, syncDir(baseDir, asset.relativePath), known, cacheEpoch,
                             onSent = { sent, size -> LongSync.progress.sending(asset.id, sent, size) },
                             // A1: an upload cut off as the phone left its Wi-Fi
                             // doesn't go on over mobile data with "Wi-Fi only" on.
                             mayResume = { !waitsForWifi(secrets.wifiOnly.value, NetworkWatch.syncMetered()) },
                         )
+                        if (moving) dropFlatCopy(asset, baseDir, landed)
                         Sent.Done
                     } catch (e: CancellationException) {
                         throw e // Log Out: no watermark past what was cut short
