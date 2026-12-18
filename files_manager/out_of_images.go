@@ -291,9 +291,10 @@ func (mg *Manager) dropAnalysisLocked(kept []string) error {
 		return err
 	}
 	// Text in photos and Pets: its text goes, and it is looked at for pets
-	// again when shown again (its pets go with its faces, below).
+	// and faces again when shown again (its pets go with its faces, below).
 	mg.forgetText(kept...)
 	mg.forgetPetScans(kept...)
+	mg.forgetFaceScans(kept...)
 	mg.faceRefsMu.Lock()
 	defer mg.faceRefsMu.Unlock()
 	gone, err := mg.dao.DelFacesByHashes(kept)

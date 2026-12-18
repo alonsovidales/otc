@@ -353,10 +353,6 @@
     "text": "beim Starten der Neuverarbeitung: {detail}",
     "en": "starting reprocess: {detail}"
   },
-  "dev.files.reprocess_wipe_failed": {
-    "text": "beim Löschen von Tags/Gesichtern vor der Neuverarbeitung: {detail}",
-    "en": "wiping tags/faces before reprocess: {detail}"
-  },
   "dev.files.retrieve_failed": {
     "text": "Fehler beim Abrufen der Datei: {detail}",
     "en": "error trying to retrieve file: {detail}"

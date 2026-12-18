@@ -729,7 +729,10 @@ func TestFinishReprocess(t *testing.T) {
 	}
 }
 
-func TestWipeTagsAndFacesDeletesAllThreeTablesInOneTransaction(t *testing.T) {
+// Deleting a person keeps the photos their faces were found in looked at
+// (face_scans), in the same transaction, before the faces go: a Reprocess
+// doesn't find the person there again.
+func TestDeletePersonKeepsTheirPhotosLookedAt(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	if err != nil {
 		t.Fatalf("sqlmock.New: %v", err)
@@ -737,19 +740,18 @@ func TestWipeTagsAndFacesDeletesAllThreeTablesInOneTransaction(t *testing.T) {
 	defer db.Close()
 
 	mock.ExpectBegin()
-	mock.ExpectExec("delete from `file_tags`").WillReturnResult(sqlmock.NewResult(0, 10))
-	mock.ExpectExec("delete from `faces`").WillReturnResult(sqlmock.NewResult(0, 5))
-	mock.ExpectExec("delete from `people_by_hand`").WillReturnResult(sqlmock.NewResult(0, 2))
-	mock.ExpectExec("delete from `pet_scans`").WillReturnResult(sqlmock.NewResult(0, 4))
-	mock.ExpectExec("delete from `people`").WillReturnResult(sqlmock.NewResult(0, 3))
+	mock.ExpectExec("insert ignore into `face_scans` \\(`hash`, `made`\\) select distinct `hash`, \\? from `faces` where `person_id` = \\? and `kind` = 0").
+		WithArgs(sqlmock.AnyArg(), "p1").WillReturnResult(sqlmock.NewResult(0, 2))
+	mock.ExpectExec("delete from `faces` where `person_id` = \\?").WithArgs("p1").WillReturnResult(sqlmock.NewResult(0, 3))
+	mock.ExpectExec("delete from `people_by_hand` where `person_id` = \\?").WithArgs("p1").WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec("delete from `people` where `id` = \\?").WithArgs("p1").WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectCommit()
 
-	d := NewWithDB(db)
-	if err := d.WipeTagsAndFaces(); err != nil {
-		t.Fatalf("WipeTagsAndFaces: %v", err)
+	if err := NewWithDB(db).DeletePerson("p1"); err != nil {
+		t.Fatalf("DeletePerson: %v", err)
 	}
 	if err := mock.ExpectationsWereMet(); err != nil {
-		t.Errorf("not all expected queries ran (order matters here: file_tags, then faces, then the people added by hand, then the photos looked at for pets, then people): %v", err)
+		t.Errorf("not all expected queries ran (order matters: the photos kept looked at before the faces go): %v", err)
 	}
 }
 

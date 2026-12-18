@@ -509,9 +509,9 @@
     }
   },
   "app.settings.reprocess.confirm_restart": {
-    "text": "Jedes Foto und Video in deiner Mediathek neu verarbeiten? Dabei werden alle vorhandenen Tags und erkannten Personen gelöscht und von Grund auf neu erstellt. Das kann eine Weile dauern und nicht rückgängig gemacht werden.",
-    "en": "Reprocess every photo and video in your library? This deletes all existing tags and recognized people and rebuilds them from scratch. It can take a while and can't be undone.",
-    "reviewed": "claude-backtranslation 2026-10-11 #533dafad"
+    "text": "Jedes Foto und Video in deiner Mediathek neu verarbeiten? Die Bilderkennung läuft für alle erneut, und in den Fotos, die noch nie durchsucht wurden, wird nach Gesichtern gesucht. Deine Personen, ihre Namen und deine Korrekturen bleiben erhalten. Das kann eine Weile dauern.",
+    "en": "Reprocess every photo and video in your library? Tagging runs again on all of them, and faces are looked for in the photos that were never scanned. Your people, their names and your corrections are kept. It can take a while.",
+    "reviewed": "claude-backtranslation 2026-12-18 #f65e4362"
   },
   "app.settings.reprocess.confirm_resume": {
     "text": "Die Neuverarbeitung dort fortsetzen, wo sie aufgehört hat? Das kann eine Weile dauern.",
@@ -528,9 +528,9 @@
     }
   },
   "app.settings.reprocess.footer": {
-    "text": "Führt die Bilderkennung und die Gesichtserkennung für jedes Foto und Video in deiner Mediathek erneut aus – nützlich nach einer Korrektur der Erkennung oder einem Update des Modells. Dabei werden zuerst die vorhandenen Tags und erkannten Personen gelöscht und von Grund auf neu erstellt.",
-    "en": "Re-run tagging and face detection on every photo and video already in your library — useful after a detection fix or model update. This clears existing tags and recognized people first and rebuilds them from scratch.",
-    "reviewed": "claude-backtranslation 2026-10-11 #cf5f71a5"
+    "text": "Führt die Bilderkennung für jedes Foto und Video in deiner Mediathek erneut aus und sucht bei eingeschalteter Gesichtserkennung nach Gesichtern in den Fotos, die noch nie durchsucht wurden. Deine Personen, ihre Namen und deine Korrekturen bleiben erhalten.",
+    "en": "Re-run tagging on every photo and video already in your library and, with Face Recognition on, look for faces in the photos that were never scanned. Your people, their names and your corrections are kept.",
+    "reviewed": "claude-backtranslation 2026-12-18 #39c5df14"
   },
   "app.settings.reprocess.restart_button": {
     "text": "Neu verarbeiten",

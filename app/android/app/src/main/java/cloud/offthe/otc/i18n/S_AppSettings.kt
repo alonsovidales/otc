@@ -442,7 +442,7 @@ fun S.appSettingsReprocessAll(): UiText =
 fun S.appSettingsReprocessCompleted(count: Int): UiText =
     UiText.Plural(R.plurals.app_settings_reprocess_completed, count, listOf(count))
 
-/** "Reprocess every photo and video in your library? This deletes all existing tags and recognized people and rebuilds them from scratch. It can take a while and can't be undone.": Confirmation asked before starting Reprocess Media from the beginning. Buttons: Reprocess and Cancel. */
+/** "Reprocess every photo and video in your library? Tagging runs again on all of them, and faces are looked for in the photos that were never scanned. Your people, their names and your corrections are kept. It can take a while.": Confirmation asked before starting Reprocess Media from the beginning. Buttons: Reprocess and Cancel. */
 fun S.appSettingsReprocessConfirmRestart(): UiText =
     UiText.Res(R.string.app_settings_reprocess_confirm_restart)
 
@@ -454,11 +454,11 @@ fun S.appSettingsReprocessConfirmResume(): UiText =
 fun S.appSettingsReprocessFailed(count: Int): UiText =
     UiText.Plural(R.plurals.app_settings_reprocess_failed, count, listOf(count))
 
-/** "Re-run tagging and face detection on every photo and video already in your library — useful after a detection fix or model update. This clears existing tags and recognized people first and rebuilds them from scratch.": Under Settings > Reprocess Media: what it does. */
+/** "Re-run tagging on every photo and video already in your library and, with Face Recognition on, look for faces in the photos that were never scanned. Your people, their names and your corrections are kept.": Under Settings > Reprocess Media: what it does. Face Recognition is the name of the switch further up (app.settings.faces.title): use the same words. */
 fun S.appSettingsReprocessFooter(): UiText =
     UiText.Res(R.string.app_settings_reprocess_footer)
 
-/** "Reprocess": Button (in red) of the confirmation app.settings.reprocess.confirm_restart: deletes the tags and people and starts again. */
+/** "Reprocess": Button of the confirmation app.settings.reprocess.confirm_restart: starts the run from the beginning. */
 fun S.appSettingsReprocessRestartButton(): UiText =
     UiText.Res(R.string.app_settings_reprocess_restart_button)
 

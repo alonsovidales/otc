@@ -87,7 +87,6 @@
   "dev.files.reprocess_read_failed": {"text": "fout bij het lezen van de voortgang van het opnieuw verwerken: {detail}"},
   "dev.files.reprocess_resume_failed": {"text": "fout bij het hervatten van het opnieuw verwerken: {detail}"},
   "dev.files.reprocess_start_failed": {"text": "fout bij het starten van het opnieuw verwerken: {detail}"},
-  "dev.files.reprocess_wipe_failed": {"text": "fout bij het wissen van tags/gezichten voor het opnieuw verwerken: {detail}"},
   "dev.files.retrieve_failed": {"text": "fout bij het ophalen van het bestand: {detail}"},
   "dev.files.share_link_failed": {"text": "fout bij het maken van de deellink voor de bestanden: {detail}"},
   "dev.files.smart_search_downloading": {"text": "Slim zoeken wordt klaargemaakt: het apparaat downloadt nog wat het nodig heeft ({percent}%)"},

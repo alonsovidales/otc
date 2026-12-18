@@ -509,9 +509,9 @@
     }
   },
   "app.settings.reprocess.confirm_restart": {
-    "text": "Elke foto en video in je bibliotheek opnieuw verwerken? Hiermee worden alle bestaande tags en herkende personen verwijderd en vanaf nul opnieuw opgebouwd. Dit kan even duren en kan niet ongedaan worden gemaakt.",
-    "en": "Reprocess every photo and video in your library? This deletes all existing tags and recognized people and rebuilds them from scratch. It can take a while and can't be undone.",
-    "reviewed": "claude-backtranslation 2026-10-11 #d440c3cc"
+    "text": "Elke foto en video in je bibliotheek opnieuw verwerken? De beeldherkenning wordt op alles opnieuw uitgevoerd, en er wordt naar gezichten gezocht op de foto’s die nog nooit zijn gescand. Je personen, hun namen en je correcties blijven behouden. Dit kan even duren.",
+    "en": "Reprocess every photo and video in your library? Tagging runs again on all of them, and faces are looked for in the photos that were never scanned. Your people, their names and your corrections are kept. It can take a while.",
+    "reviewed": "claude-backtranslation 2026-12-18 #2cee5455"
   },
   "app.settings.reprocess.confirm_resume": {
     "text": "Het opnieuw verwerken hervatten waar het was gebleven? Dit kan even duren.",
@@ -528,9 +528,9 @@
     }
   },
   "app.settings.reprocess.footer": {
-    "text": "Voert beeldherkenning en gezichtsdetectie opnieuw uit op elke foto en video die al in je bibliotheek staat: handig na een verbetering van de detectie of een update van het model. Hiermee worden eerst de bestaande tags en herkende personen gewist, waarna ze vanaf nul opnieuw worden opgebouwd.",
-    "en": "Re-run tagging and face detection on every photo and video already in your library — useful after a detection fix or model update. This clears existing tags and recognized people first and rebuilds them from scratch.",
-    "reviewed": "claude-backtranslation 2026-10-11 #cc7c90bc"
+    "text": "Voert beeldherkenning opnieuw uit op elke foto en video die al in je bibliotheek staat en zoekt, als gezichtsherkenning aanstaat, naar gezichten op de foto’s die nog nooit zijn gescand. Je personen, hun namen en je correcties blijven behouden.",
+    "en": "Re-run tagging on every photo and video already in your library and, with Face Recognition on, look for faces in the photos that were never scanned. Your people, their names and your corrections are kept.",
+    "reviewed": "claude-backtranslation 2026-12-18 #91427b8e"
   },
   "app.settings.reprocess.restart_button": {
     "text": "Opnieuw verwerken",

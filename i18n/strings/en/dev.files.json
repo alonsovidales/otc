@@ -391,11 +391,6 @@
     "args": [["detail", "text"]],
     "note": "Error reply in Settings when starting to analyse every photo again (reprocess) failed. {detail} is the reason, an error in English."
   },
-  "dev.files.reprocess_wipe_failed": {
-    "text": "wiping tags/faces before reprocess: {detail}",
-    "args": [["detail", "text"]],
-    "note": "Error reply in Settings when starting to analyse every photo again (reprocess) failed while removing the tags and faces found before. {detail} is the reason, an error in English."
-  },
   "dev.files.retrieve_failed": {
     "text": "error trying to retrieve file: {detail}",
     "args": [["detail", "text"]],

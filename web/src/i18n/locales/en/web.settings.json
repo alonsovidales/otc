@@ -107,14 +107,14 @@
     "arg": "count"
   },
   "web.settings.reprocess.confirm": "Reprocess",
-  "web.settings.reprocess.confirm_restart": "Reprocess every photo and video in your library? This deletes all existing tags and recognized people and rebuilds them from scratch. It can take a while and can't be undone.",
+  "web.settings.reprocess.confirm_restart": "Reprocess every photo and video in your library? Tagging runs again on all of them, and faces are looked for in the photos that were never scanned. Your people, their names and your corrections are kept. It can take a while.",
   "web.settings.reprocess.confirm_resume": "Resume reprocessing where it left off? It can take a while.",
   "web.settings.reprocess.failed": {
     "one": "Last run failed after {count} file(s) — try again.",
     "other": "Last run failed after {count} file(s) — try again.",
     "arg": "count"
   },
-  "web.settings.reprocess.hint": "Re-run tagging and face detection on every photo and video already in your library — useful after a detection fix or model update. This clears existing tags and recognized people first and rebuilds them from scratch.",
+  "web.settings.reprocess.hint": "Re-run tagging on every photo and video already in your library and, with Face Recognition on, look for faces in the photos that were never scanned. Your people, their names and your corrections are kept.",
   "web.settings.reprocess.progress": "Reprocessing… {percent} ({processed} / {total})",
   "web.settings.reprocess.resume": "Resume",
   "web.settings.reprocess.resume_all": "Resume Reprocessing",

@@ -107,14 +107,14 @@
     "arg": "count"
   },
   "web.settings.reprocess.confirm": "Rielabora",
-  "web.settings.reprocess.confirm_restart": "Rielaborare ogni foto e video della tua libreria? L’operazione elimina tutte le etichette e le persone riconosciute esistenti e le ricostruisce da zero. Può richiedere un po’ di tempo e non può essere annullata.",
+  "web.settings.reprocess.confirm_restart": "Rielaborare ogni foto e video della tua libreria? L’etichettatura viene eseguita di nuovo su tutti, e i volti vengono cercati nelle foto mai analizzate. Le persone, i loro nomi e le tue correzioni vengono mantenuti. Può richiedere un po’ di tempo.",
   "web.settings.reprocess.confirm_resume": "Riprendere la rielaborazione da dove si era interrotta? Può richiedere un po’ di tempo.",
   "web.settings.reprocess.failed": {
     "one": "Ultima esecuzione non riuscita dopo {count} file: riprova.",
     "other": "Ultima esecuzione non riuscita dopo {count} file: riprova.",
     "arg": "count"
   },
-  "web.settings.reprocess.hint": "Esegue di nuovo l’etichettatura e il rilevamento dei volti su ogni foto e video già presente nella tua libreria: utile dopo una correzione del rilevamento o un aggiornamento del modello. Prima elimina le etichette e le persone riconosciute esistenti, poi le ricostruisce da zero.",
+  "web.settings.reprocess.hint": "Esegue di nuovo l’etichettatura su ogni foto e video già presente nella tua libreria e, con il riconoscimento facciale attivo, cerca i volti nelle foto mai analizzate. Le persone, i loro nomi e le tue correzioni vengono mantenuti.",
   "web.settings.reprocess.progress": "Rielaborazione… {percent} ({processed} / {total})",
   "web.settings.reprocess.resume": "Riprendi",
   "web.settings.reprocess.resume_all": "Riprendi la rielaborazione",

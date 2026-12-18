@@ -23,7 +23,9 @@ import (
 // exactly which photos were scanned purely from when they were uploaded
 // relative to the toggle, never a surprise retroactive sweep of a library
 // that might be years old. See db.sql's `faces` table doc comment for the
-// storage side of the same reasoning.
+// storage side of the same reasoning. The photos sent while it was off are
+// looked at only when the owner asks, with Reprocess Media (reprocess.go),
+// which looks only at the photos never looked at (face_scans).
 //
 // One more model pass on top of the RAM++ tagger's own (see the tagging
 // block just above this call in UploadFile) - not free, which is exactly
@@ -46,11 +48,14 @@ func (mg *Manager) processFaces(ses *session.Session, file *pb.File, img image.I
 	if !enabled {
 		return
 	}
-	// Faces are keyed by content, like tags and thumbnails, and found once:
-	// a second pass on the same content (a backfill, a resumed reprocess,
+	// Faces are keyed by content, like tags and thumbnails, and looked for
+	// once: a second pass on the same content (a backfill, a reprocess,
 	// two uploads of it at once) stored a second set of rows for the same
-	// faces. A Reprocess wipes them first, so it still detects everything.
-	if mg.hasFaces(file.Hash) {
+	// faces, and brought back the people the owner deleted. A content
+	// looked at is one with a person's face found in it, or a face_scans
+	// row (dao.FacesLookedFor): one where none was found, or whose faces
+	// went with a deleted person.
+	if mg.facesLookedFor(file.Hash) {
 		return
 	}
 
@@ -60,6 +65,7 @@ func (mg *Manager) processFaces(ses *session.Session, file *pb.File, img image.I
 		return
 	}
 	if len(detections) == 0 {
+		mg.setFacesLookedFor(file.Hash)
 		return
 	}
 
@@ -70,7 +76,7 @@ func (mg *Manager) processFaces(ses *session.Session, file *pb.File, img image.I
 	defer mg.faceRefsMu.Unlock()
 	// Again under the lock: another analysis of the same content may have
 	// stored its faces while this one was detecting.
-	if mg.hasFaces(file.Hash) {
+	if mg.facesLookedFor(file.Hash) {
 		return
 	}
 
@@ -80,6 +86,9 @@ func (mg *Manager) processFaces(ses *session.Session, file *pb.File, img image.I
 		return
 	}
 
+	// Recorded as looked at only once every face is stored: a content none
+	// of whose faces could be is looked at again (a Reprocess).
+	stored := 0
 	for _, det := range detections {
 		personID := matchOrNewPerson(det.Embedding, refs)
 		if personID == "" {
@@ -97,6 +106,7 @@ func (mg *Manager) processFaces(ses *session.Session, file *pb.File, img image.I
 			log.Error("error storing a detected face:", err)
 			continue
 		}
+		stored++
 
 		// So a second face in this same photo (or a later photo) can also
 		// match this person through this face - subject to the reference
@@ -109,17 +119,41 @@ func (mg *Manager) processFaces(ses *session.Session, file *pb.File, img image.I
 			mg.chooseCoverLocked(ses, personID, p)
 		}
 	}
+	if stored == len(detections) {
+		mg.setFacesLookedFor(file.Hash)
+	}
 }
 
-// hasFaces is dao.HashHasFaces, false when it can't be answered (the
-// faces are then detected, as they always were).
-func (mg *Manager) hasFaces(hash string) bool {
-	has, err := mg.dao.HashHasFaces(hash)
+// facesLookedFor is dao.FacesLookedFor, false when it can't be answered
+// (the faces are then detected, as they always were).
+func (mg *Manager) facesLookedFor(hash string) bool {
+	done, err := mg.dao.FacesLookedFor(hash)
 	if err != nil {
-		log.Error("could not check for the faces already found in", hash, ":", err)
+		log.Error("could not check whether faces were looked for in", hash, ":", err)
 		return false
 	}
-	return has
+	return done
+}
+
+// setFacesLookedFor is dao.SetFacesLookedFor, logged when it fails: the
+// content is then looked at again by the next Reprocess, and a face found
+// in it already says it was.
+func (mg *Manager) setFacesLookedFor(hash string) {
+	if err := mg.dao.SetFacesLookedFor(hash); err != nil {
+		log.Error("could not record that faces were looked for in", hash, ":", err)
+	}
+}
+
+// forgetFaceScans is dao.DelFaceScans, logged when it fails (pets.go's
+// forgetPetScans, for faces): content nothing uses any more, or kept out
+// of Images.
+func (mg *Manager) forgetFaceScans(hashes ...string) {
+	if len(hashes) == 0 {
+		return
+	}
+	if err := mg.dao.DelFaceScans(hashes...); err != nil {
+		log.Error("could not forget that", len(hashes), "content(s) were looked at for faces:", err)
+	}
 }
 
 // loadFaceRefsLocked returns the cached reference set, building it on
@@ -187,7 +221,7 @@ func (fr faceRefs) addStored(ses *session.Session, faces []dao.FaceEmbedding) {
 // InvalidateFaceRefs drops the cached matching set (issue #173) so the
 // next processFaces rebuilds it from the database. Called after anything
 // outside processFaces changes faces or people - deleting or merging
-// people, wiping faces for a Reprocess - since the cache would otherwise
+// people - since the cache would otherwise
 // keep matching against faces or person ids that no longer exist.
 // Rebuilding lazily is simpler and safer than patching the cache in place,
 // and those operations are rare. Safe on a nil Manager, for callers
@@ -210,6 +244,9 @@ func (mg *Manager) InvalidateFaceRefs() {
 // hash's lock, then faceRefsMu: processFaces takes no hash lock). A
 // failure is only logged: the delete that got here has already happened.
 func (mg *Manager) dropFacesOfHash(hash string) {
+	// Nor that it was looked at: should the same content come again, its
+	// faces are looked for.
+	mg.forgetFaceScans(hash)
 	mg.faceRefsMu.Lock()
 	defer mg.faceRefsMu.Unlock()
 	gone, err := mg.dao.DelFacesByHash(hash)

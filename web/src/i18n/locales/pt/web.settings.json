@@ -107,14 +107,14 @@
     "arg": "count"
   },
   "web.settings.reprocess.confirm": "Reprocessar",
-  "web.settings.reprocess.confirm_restart": "Reprocessar todas as fotos e vídeos da tua biblioteca? Isto elimina todas as etiquetas e pessoas reconhecidas existentes e volta a criá-las do zero. Pode demorar algum tempo, e esta ação não pode ser anulada.",
+  "web.settings.reprocess.confirm_restart": "Reprocessar todas as fotos e vídeos da tua biblioteca? A etiquetagem volta a ser executada em todos, e são procurados rostos nas fotos que nunca foram analisadas. As pessoas, os seus nomes e as tuas correções são mantidos. Pode demorar algum tempo.",
   "web.settings.reprocess.confirm_resume": "Retomar o reprocessamento onde parou? Pode demorar algum tempo.",
   "web.settings.reprocess.failed": {
     "one": "A última execução falhou depois de {count} ficheiro: tenta novamente.",
     "other": "A última execução falhou depois de {count} ficheiros: tenta novamente.",
     "arg": "count"
   },
-  "web.settings.reprocess.hint": "Volta a executar a etiquetagem e a deteção de rostos em todas as fotos e vídeos que já estão na tua biblioteca: útil depois de uma correção na deteção ou de uma atualização do modelo. Primeiro, isto elimina as etiquetas e as pessoas reconhecidas existentes e depois volta a criá-las do zero.",
+  "web.settings.reprocess.hint": "Volta a executar a etiquetagem em todas as fotos e vídeos que já estão na tua biblioteca e, com o reconhecimento facial ativo, procura rostos nas fotos que nunca foram analisadas. As pessoas, os seus nomes e as tuas correções são mantidos.",
   "web.settings.reprocess.progress": "A reprocessar… {percent} ({processed} / {total})",
   "web.settings.reprocess.resume": "Retomar",
   "web.settings.reprocess.resume_all": "Retomar reprocessamento",

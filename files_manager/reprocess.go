@@ -36,10 +36,10 @@ func (mg *Manager) ReprocessStatus() (status string, total, processed int32, err
 }
 
 // Reprocess kicks off (or resumes, or no-ops) issue #73's full-library
-// reprocess: every image/video already uploaded gets its tags and faces
-// recalculated from scratch - "when a change in a model is done... we
-// should be able to run a full re-process of all the media uploaded", per
-// the issue - run in one background goroutine detached from whichever
+// reprocess: every image/video already uploaded goes through the analysis
+// again - "when a change in a model is done... we should be able to run a
+// full re-process of all the media uploaded", per the issue - run in one
+// background goroutine detached from whichever
 // connection triggered it, so it keeps going even if the owner closes the
 // app/browser tab right after starting it. ses is held only for that
 // goroutine's own lifetime - once the run finishes, the reference is
@@ -59,15 +59,26 @@ func (mg *Manager) ReprocessStatus() (status string, total, processed int32, err
 //     nothing here is driving it - the previous run was either
 //     interrupted (a server restart, taking its goroutine and session
 //     key down with it) or explicitly cancelled (see CancelReprocess) -
-//     either way, resume from last_hash rather than wiping and starting
-//     over. "If the process is interrupted it should be able to continue
+//     either way, resume from last_hash rather than starting over. "If
+//     the process is interrupted it should be able to continue
 //     from where it was left" applies to a deliberate stop exactly the
 //     same as an accidental one.
 //   - anything else (idle/completed/failed/never run, or forceRestart is
 //     true even over a resumable "stopped" run - the owner explicitly
-//     choosing to start over rather than continue): a fresh start - wipe
-//     file_tags/faces/people ("strip pre-existing data so it can be
-//     recalculated") and begin from hash "".
+//     choosing to start over rather than continue): a fresh start from
+//     hash "".
+//
+// Nothing is deleted first (release 186). The issue asked to "strip all
+// the pre-existing data so it can be recalculated", and a fresh run did -
+// every tag, face and person - which, once people had names, the owner's
+// corrections and people added by hand, threw all of that work away. Now
+// a run keeps what the owner did and fills in what is missing: the tags
+// are worked out again over the old ones (dao.AddTags updates a score and
+// adds what is new), and faces are looked for only in the photos never
+// looked at (processFaces, dao.FacesLookedFor) - those sent while face
+// recognition was off - and matched to the people there are, so nobody
+// deleted comes back and no name is lost. Thumbnails, places, measures and
+// the rest are written over as before.
 func (mg *Manager) Reprocess(ses *session.Session, forceRestart bool) (err error) {
 	mg.reprocessMu.Lock()
 	if mg.reprocessing {
@@ -78,7 +89,7 @@ func (mg *Manager) Reprocess(ses *session.Session, forceRestart bool) (err error
 	mg.reprocessMu.Unlock()
 
 	// If anything below fails before the worker goroutine actually starts,
-	// release the guard - otherwise a failed WipeTagsAndFaces/StartReprocess
+	// release the guard - otherwise a failed CountMediaFiles/StartReprocess
 	// would wedge mg.reprocessing true forever, with no goroutine left to
 	// ever clear it.
 	started := false
@@ -100,13 +111,6 @@ func (mg *Manager) Reprocess(ses *session.Session, forceRestart bool) (err error
 			return devtext.Wrap(i18n.DevFilesReprocessResumeFailed(err.Error()), err)
 		}
 	} else {
-		err := mg.dao.WipeTagsAndFaces()
-		// Issue #173: the cached references point at faces that are
-		// gone now (or may be, if the wipe failed part way).
-		mg.InvalidateFaceRefs()
-		if err != nil {
-			return devtext.Wrap(i18n.DevFilesReprocessWipeFailed(err.Error()), err)
-		}
 		total, err := mg.dao.CountMediaFiles()
 		if err != nil {
 			return devtext.Wrap(i18n.DevFilesReprocessCountFailed(err.Error()), err)
@@ -132,7 +136,7 @@ func (mg *Manager) Reprocess(ses *session.Session, forceRestart bool) (err error
 // worker goroutine notices between files (see runReprocess) and leaves
 // reprocess_state as 'stopped' rather than 'completed'/'failed', so
 // Reprocess's own resume logic picks it back up on the next "Reprocess"
-// click instead of wiping and starting over.
+// click instead of starting over.
 func (mg *Manager) CancelReprocess() {
 	mg.reprocessMu.Lock()
 	defer mg.reprocessMu.Unlock()

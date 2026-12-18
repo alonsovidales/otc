@@ -139,14 +139,14 @@
         <item quantity="many">Ultima esecuzione completata: %1$s file elaborati.</item>
         <item quantity="other">Ultima esecuzione completata: %1$s file elaborati.</item>
     </plurals>
-    <string name="app_settings_reprocess_confirm_restart">Rielaborare ogni foto e video della tua libreria? L’operazione elimina tutte le etichette e le persone riconosciute esistenti e le ricostruisce da zero. Può richiedere un po’ di tempo e non può essere annullata.</string>
+    <string name="app_settings_reprocess_confirm_restart">Rielaborare ogni foto e video della tua libreria? L’etichettatura viene eseguita di nuovo su tutti, e i volti vengono cercati nelle foto mai analizzate. Le persone, i loro nomi e le tue correzioni vengono mantenuti. Può richiedere un po’ di tempo.</string>
     <string name="app_settings_reprocess_confirm_resume">Riprendere la rielaborazione da dove si era interrotta? Può richiedere un po’ di tempo.</string>
     <plurals name="app_settings_reprocess_failed">
         <item quantity="one">Ultima esecuzione non riuscita dopo %1$s file: riprova.</item>
         <item quantity="many">Ultima esecuzione non riuscita dopo %1$s file: riprova.</item>
         <item quantity="other">Ultima esecuzione non riuscita dopo %1$s file: riprova.</item>
     </plurals>
-    <string name="app_settings_reprocess_footer">Esegue di nuovo l’etichettatura e il rilevamento dei volti su ogni foto e video già presente nella tua libreria: utile dopo una correzione del rilevamento o un aggiornamento del modello. Prima elimina le etichette e le persone riconosciute esistenti, poi le ricostruisce da zero.</string>
+    <string name="app_settings_reprocess_footer">Esegue di nuovo l’etichettatura su ogni foto e video già presente nella tua libreria e, con il riconoscimento facciale attivo, cerca i volti nelle foto mai analizzate. Le persone, i loro nomi e le tue correzioni vengono mantenuti.</string>
     <string name="app_settings_reprocess_restart_button">Rielabora</string>
     <string name="app_settings_reprocess_resume">Riprendi la rielaborazione</string>
     <string name="app_settings_reprocess_resume_button">Riprendi</string>

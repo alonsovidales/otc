@@ -2773,7 +2773,9 @@ func (dao *Dao) RenamePerson(id, name string) (err error) {
 // The empty id is no one (faces taken off their person, see
 // RemoveFromPerson): deleting it would delete those faces, and the photos
 // they were found in would be analysed again. The photos and videos they
-// were added to by hand lose them too (people_by_hand.go).
+// were added to by hand lose them too (people_by_hand.go). The photos their
+// faces were found in stay looked at (face_scans.go): a Reprocess doesn't
+// find them there again.
 func (dao *Dao) DeletePerson(id string) (err error) {
 	if id == "" {
 		return nil
@@ -2784,6 +2786,9 @@ func (dao *Dao) DeletePerson(id string) (err error) {
 	}
 	defer tx.Rollback()
 
+	if err = keepLookedFor(tx, id); err != nil {
+		return fmt.Errorf("keeping the person's photos looked at: %w", err)
+	}
 	if _, err = tx.Exec("delete from `faces` where `person_id` = ?", id); err != nil {
 		return fmt.Errorf("deleting person's faces: %w", err)
 	}
@@ -3486,43 +3491,6 @@ func (dao *Dao) FinishReprocess(status string) (err error) {
 func (dao *Dao) MarkStaleReprocessStopped() (err error) {
 	_, err = dao.db.Exec("update `reprocess_state` set `status` = 'stopped', `updated` = now() where `id` = 1 and `status` = 'running'")
 	return
-}
-
-// WipeTagsAndFaces deletes every file_tags/faces/people row, in one
-// transaction - the "strip pre-existing data so it can be recalculated"
-// half of issue #73, run once at the start of a *fresh* reprocess (never
-// on resume - see Reprocess's own doc comment). people goes too, not just
-// faces: a stale person cluster from a since-fixed detection bug (a false
-// positive on a pet, a garbled crop) is worse than useless, and every
-// person gets freshly re-clustered as reprocessing goes rather than
-// reconciled against old, possibly-wrong ones - and the people added by
-// hand go with the people they were (people_by_hand.go).
-func (dao *Dao) WipeTagsAndFaces() (err error) {
-	tx, err := dao.db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-
-	if _, err = tx.Exec("delete from `file_tags`"); err != nil {
-		return fmt.Errorf("wiping file_tags: %w", err)
-	}
-	if _, err = tx.Exec("delete from `faces`"); err != nil {
-		return fmt.Errorf("wiping faces: %w", err)
-	}
-	if _, err = execIfByHand(tx, "delete from `people_by_hand`"); err != nil {
-		return fmt.Errorf("wiping the people added by hand: %w", err)
-	}
-	// The pets went with the faces: the photos are looked at for them
-	// again (pets.go). Without the table (the release's script hasn't
-	// run) there is nothing to forget.
-	if _, err = tx.Exec("delete from `pet_scans`"); err != nil && !isNoSuchTable(err) {
-		return fmt.Errorf("wiping pet_scans: %w", err)
-	}
-	if _, err = tx.Exec("delete from `people`"); err != nil {
-		return fmt.Errorf("wiping people: %w", err)
-	}
-	return tx.Commit()
 }
 
 // CountMediaFiles returns how many *distinct* pieces of content (images and

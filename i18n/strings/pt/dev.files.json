@@ -353,10 +353,6 @@
     "text": "erro ao iniciar o reprocessamento: {detail}",
     "en": "starting reprocess: {detail}"
   },
-  "dev.files.reprocess_wipe_failed": {
-    "text": "erro ao apagar as etiquetas e os rostos antes do reprocessamento: {detail}",
-    "en": "wiping tags/faces before reprocess: {detail}"
-  },
   "dev.files.retrieve_failed": {
     "text": "erro ao tentar obter o ficheiro: {detail}",
     "en": "error trying to retrieve file: {detail}"

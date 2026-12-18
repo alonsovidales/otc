@@ -353,10 +353,6 @@
     "text": "fout bij het starten van het opnieuw verwerken: {detail}",
     "en": "starting reprocess: {detail}"
   },
-  "dev.files.reprocess_wipe_failed": {
-    "text": "fout bij het wissen van tags/gezichten voor het opnieuw verwerken: {detail}",
-    "en": "wiping tags/faces before reprocess: {detail}"
-  },
   "dev.files.retrieve_failed": {
     "text": "fout bij het ophalen van het bestand: {detail}",
     "en": "error trying to retrieve file: {detail}"

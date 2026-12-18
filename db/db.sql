@@ -223,11 +223,27 @@ create table photo_notes
 -- each is looked at once - most photos have no pet, and a pet found is a
 -- faces row of kind 1 or 2 (files_manager/pets.go). Goes with the
 -- content's last path or kept version, and with its faces when it is kept
--- out of Images or reprocessed.
+-- out of Images.
 create table pet_scans
 (
   `hash` varchar(64) not null,
   `model` varchar(64) not null,
+  `made` datetime not null,
+
+  primary key (`hash`)
+) engine=InnoDB;
+
+-- The photos looked at for faces (release 186), so each is looked at once
+-- (dao.FacesLookedFor): a person's face found in a photo says so too, and
+-- this row says it for the others - a photo where none was found, and one
+-- whose faces went with a person the owner deleted, who would otherwise
+-- come back. Reprocess Media keeps the people and looks only at the photos
+-- never looked at (files_manager/reprocess.go). Goes with the content's
+-- last path or kept version, and with its faces when it is kept out of
+-- Images.
+create table face_scans
+(
+  `hash` varchar(64) not null,
   `made` datetime not null,
 
   primary key (`hash`)
@@ -847,7 +863,7 @@ create table faces
   -- People like anyone, but its embedding is another model's: a new face
   -- is matched only against faces of its own kind (files_manager/pets.go),
   -- and only a person's faces say that a photo's faces were found
-  -- (dao.HashHasFaces; for pets, pet_scans does).
+  -- (dao.HashHasFaces, with face_scans; for pets, pet_scans does).
   `kind` tinyint not null default 0,
 
   primary key (`id`),
@@ -865,7 +881,7 @@ create table faces
 -- content is the person's wherever a face makes it so - their photos in
 -- Images, People's count, the memories, Info (dao/people_by_hand.go). It
 -- goes with its content (dao.DelFacesByHash), its person
--- (dao.DeletePerson, a fresh Reprocess) and "Not this person"
+-- (dao.DeletePerson) and "Not this person"
 -- (dao.RemoveFromPerson), moves with a merge, is copied to an edit, and
 -- gives way to a face of the person found in the content: a person is in
 -- a content once. An unnamed person with a row here stays when their last
@@ -897,10 +913,14 @@ create table people_by_hand
 -- files_manager.Reprocess's own doc comment) - if the server restarts
 -- mid-run, the goroutine and its key are both gone, but this row survives
 -- and tells the next run exactly where to pick back up, without redoing
--- (or re-wiping) work already done in an earlier segment of the same run.
--- A *fresh* run (started from 'idle'/'completed'/'failed') is the only
--- time file_tags/faces/people get wiped first - see the issue's own
--- "strip pre-existing data so it can be recalculated" requirement.
+-- work already done in an earlier segment of the same run. A *fresh* run
+-- (started from 'idle'/'completed'/'failed') starts again from the first
+-- hash. Since release 186 no run deletes anything first: the tags are
+-- worked out again over the old ones, and faces are looked for only in the
+-- photos never looked at (face_scans) - the people, their names and the
+-- owner's corrections stay. Before, a fresh run deleted every tag, face
+-- and person (issue #73's "strip pre-existing data so it can be
+-- recalculated", written before people had names).
 create table reprocess_state
 (
   `id` tinyint not null default 1,

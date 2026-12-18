@@ -600,7 +600,7 @@ extension S {
         L("app.settings.reprocess.completed", table: "AppSettings", count)
     }
 
-    /// Reprocess every photo and video in your library? This deletes all existing tags and recognized people and rebuilds them from scratch. It can take a while and can't be undone.
+    /// Reprocess every photo and video in your library? Tagging runs again on all of them, and faces are looked for in the photos that were never scanned. Your people, their names and your corrections are kept. It can take a while.
     ///
     /// Confirmation asked before starting Reprocess Media from the beginning. Buttons: Reprocess and Cancel.
     static var appSettingsReprocessConfirmRestart: String { L("app.settings.reprocess.confirm_restart", table: "AppSettings") }
@@ -618,14 +618,14 @@ extension S {
         L("app.settings.reprocess.failed", table: "AppSettings", count)
     }
 
-    /// Re-run tagging and face detection on every photo and video already in your library — useful after a detection fix or model update. This clears existing tags and recognized people first and rebuilds them from scratch.
+    /// Re-run tagging on every photo and video already in your library and, with Face Recognition on, look for faces in the photos that were never scanned. Your people, their names and your corrections are kept.
     ///
-    /// Under Settings > Reprocess Media: what it does.
+    /// Under Settings > Reprocess Media: what it does. Face Recognition is the name of the switch further up (app.settings.faces.title): use the same words.
     static var appSettingsReprocessFooter: String { L("app.settings.reprocess.footer", table: "AppSettings") }
 
     /// Reprocess
     ///
-    /// Button (in red) of the confirmation app.settings.reprocess.confirm_restart: deletes the tags and people and starts again.
+    /// Button of the confirmation app.settings.reprocess.confirm_restart: starts the run from the beginning.
     static var appSettingsReprocessRestartButton: String { L("app.settings.reprocess.restart_button", table: "AppSettings") }
 
     /// Resume Reprocessing

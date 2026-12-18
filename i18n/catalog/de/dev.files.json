@@ -87,7 +87,6 @@
   "dev.files.reprocess_read_failed": {"text": "beim Lesen des Stands der Neuverarbeitung: {detail}"},
   "dev.files.reprocess_resume_failed": {"text": "beim Fortsetzen der Neuverarbeitung: {detail}"},
   "dev.files.reprocess_start_failed": {"text": "beim Starten der Neuverarbeitung: {detail}"},
-  "dev.files.reprocess_wipe_failed": {"text": "beim Löschen von Tags/Gesichtern vor der Neuverarbeitung: {detail}"},
   "dev.files.retrieve_failed": {"text": "Fehler beim Abrufen der Datei: {detail}"},
   "dev.files.share_link_failed": {"text": "Fehler beim Erstellen des Freigabelinks für die Dateien: {detail}"},
   "dev.files.smart_search_downloading": {"text": "Die intelligente Suche wird vorbereitet: Das Gerät lädt noch herunter, was sie braucht ({percent} %)"},

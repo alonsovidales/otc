@@ -467,9 +467,10 @@ func (d *countingDetector) DetectFaces(image.Image) ([]facerecognition.FaceDetec
 	return nil, nil
 }
 
-// Content whose faces were already found isn't run through the model
-// again - that stored a second set of rows for the same faces - while new
-// content still is.
+// Content already looked at for faces isn't run through the model again -
+// that stored a second set of rows for the same faces, and brought back the
+// people deleted - while new content still is, and is then recorded as
+// looked at even when no face was found (face_scans).
 func TestProcessFacesSkipsContentWithFacesAlready(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	if err != nil {
@@ -492,9 +493,24 @@ func TestProcessFacesSkipsContentWithFacesAlready(t *testing.T) {
 		t.Error("content with faces already was run through the model again")
 	}
 
+	// Looked at with no face found, or its faces gone with a deleted person.
+	enabled()
+	mock.ExpectQuery("select 1 from `faces` where `hash` = \\? and `kind` = 0 limit 1").WithArgs("looked").
+		WillReturnRows(sqlmock.NewRows([]string{"1"}))
+	mock.ExpectQuery("select 1 from `face_scans` where `hash` = \\?").WithArgs("looked").
+		WillReturnRows(sqlmock.NewRows([]string{"1"}).AddRow(1))
+	mg.processFaces(nil, &pb.File{Hash: "looked"}, img)
+	if det.calls != 0 {
+		t.Error("content looked at already was run through the model again")
+	}
+
 	enabled()
 	mock.ExpectQuery("select 1 from `faces` where `hash` = \\? and `kind` = 0 limit 1").WithArgs("new").
 		WillReturnRows(sqlmock.NewRows([]string{"1"}))
+	mock.ExpectQuery("select 1 from `face_scans` where `hash` = \\?").WithArgs("new").
+		WillReturnRows(sqlmock.NewRows([]string{"1"}))
+	mock.ExpectExec("insert ignore into `face_scans` \\(`hash`, `made`\\) values \\(\\?, \\?\\)").WithArgs("new", sqlmock.AnyArg()).
+		WillReturnResult(sqlmock.NewResult(0, 1))
 	mg.processFaces(nil, &pb.File{Hash: "new"}, img)
 	if det.calls != 1 {
 		t.Errorf("new content: %d model passes, want 1", det.calls)

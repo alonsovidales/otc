@@ -509,9 +509,9 @@
     }
   },
   "app.settings.reprocess.confirm_restart": {
-    "text": "Rielaborare ogni foto e video della tua libreria? L’operazione elimina tutte le etichette e le persone riconosciute esistenti e le ricostruisce da zero. Può richiedere un po’ di tempo e non può essere annullata.",
-    "en": "Reprocess every photo and video in your library? This deletes all existing tags and recognized people and rebuilds them from scratch. It can take a while and can't be undone.",
-    "reviewed": "claude-backtranslation 2026-10-11 #2e07b1cd"
+    "text": "Rielaborare ogni foto e video della tua libreria? L’etichettatura viene eseguita di nuovo su tutti, e i volti vengono cercati nelle foto mai analizzate. Le persone, i loro nomi e le tue correzioni vengono mantenuti. Può richiedere un po’ di tempo.",
+    "en": "Reprocess every photo and video in your library? Tagging runs again on all of them, and faces are looked for in the photos that were never scanned. Your people, their names and your corrections are kept. It can take a while.",
+    "reviewed": "claude-backtranslation 2026-12-18 #ebb52c9e"
   },
   "app.settings.reprocess.confirm_resume": {
     "text": "Riprendere la rielaborazione da dove si era interrotta? Può richiedere un po’ di tempo.",
@@ -528,9 +528,9 @@
     }
   },
   "app.settings.reprocess.footer": {
-    "text": "Esegue di nuovo l’etichettatura e il rilevamento dei volti su ogni foto e video già presente nella tua libreria: utile dopo una correzione del rilevamento o un aggiornamento del modello. Prima elimina le etichette e le persone riconosciute esistenti, poi le ricostruisce da zero.",
-    "en": "Re-run tagging and face detection on every photo and video already in your library — useful after a detection fix or model update. This clears existing tags and recognized people first and rebuilds them from scratch.",
-    "reviewed": "claude-backtranslation 2026-10-11 #c195ceb3"
+    "text": "Esegue di nuovo l’etichettatura su ogni foto e video già presente nella tua libreria e, con il riconoscimento facciale attivo, cerca i volti nelle foto mai analizzate. Le persone, i loro nomi e le tue correzioni vengono mantenuti.",
+    "en": "Re-run tagging on every photo and video already in your library and, with Face Recognition on, look for faces in the photos that were never scanned. Your people, their names and your corrections are kept.",
+    "reviewed": "claude-backtranslation 2026-12-18 #033fba40"
   },
   "app.settings.reprocess.restart_button": {
     "text": "Rielabora",

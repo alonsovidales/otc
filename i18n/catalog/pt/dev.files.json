@@ -87,7 +87,6 @@
   "dev.files.reprocess_read_failed": {"text": "erro ao ler o estado do reprocessamento: {detail}"},
   "dev.files.reprocess_resume_failed": {"text": "erro ao retomar o reprocessamento: {detail}"},
   "dev.files.reprocess_start_failed": {"text": "erro ao iniciar o reprocessamento: {detail}"},
-  "dev.files.reprocess_wipe_failed": {"text": "erro ao apagar as etiquetas e os rostos antes do reprocessamento: {detail}"},
   "dev.files.retrieve_failed": {"text": "erro ao tentar obter o ficheiro: {detail}"},
   "dev.files.share_link_failed": {"text": "erro ao criar a ligação de partilha dos ficheiros: {detail}"},
   "dev.files.smart_search_downloading": {"text": "A pesquisa inteligente está a preparar-se: o dispositivo ainda está a transferir o que precisa ({percent}%)"},

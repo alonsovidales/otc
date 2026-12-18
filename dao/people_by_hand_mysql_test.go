@@ -320,8 +320,7 @@ func TestRemoveFromPersonByHandMySQL(t *testing.T) {
 }
 
 // A merge moves the rows to the target, once a content and never where
-// the target has a face; a delete takes them; a fresh Reprocess wipes
-// them all.
+// the target has a face; a delete takes them.
 func TestMergeAndDeleteByHandMySQL(t *testing.T) {
 	db, d := byHandLibrary(t)
 	execAll(t, db, "insert into `people` (`id`, `name`, `created`) values ('p3', '', now()), ('p4', '', now())")
@@ -357,17 +356,6 @@ func TestMergeAndDeleteByHandMySQL(t *testing.T) {
 	}
 	if got := byHandRows(t, db); got != "" {
 		t.Errorf("rows after the delete %s", got)
-	}
-
-	execAll(t, db, "insert into `people` (`id`, `name`, `created`) values ('p5', '', now())")
-	if _, _, err := d.AddToPerson("p5", []string{"A"}); err != nil {
-		t.Fatal(err)
-	}
-	if err := d.WipeTagsAndFaces(); err != nil {
-		t.Fatal(err)
-	}
-	if got := byHandRows(t, db); got != "" {
-		t.Errorf("rows after the wipe %s", got)
 	}
 }
 
@@ -521,8 +509,5 @@ func TestNoByHandTableMySQL(t *testing.T) {
 	}
 	if err := d.DeletePerson("ana"); err != nil {
 		t.Errorf("DeletePerson: %v", err)
-	}
-	if err := d.WipeTagsAndFaces(); err != nil {
-		t.Errorf("WipeTagsAndFaces: %v", err)
 	}
 }

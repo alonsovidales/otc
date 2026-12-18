@@ -87,7 +87,6 @@
   "dev.files.reprocess_read_failed": {"text": "lecture de l’état du retraitement : {detail}"},
   "dev.files.reprocess_resume_failed": {"text": "reprise du retraitement : {detail}"},
   "dev.files.reprocess_start_failed": {"text": "démarrage du retraitement : {detail}"},
-  "dev.files.reprocess_wipe_failed": {"text": "suppression des étiquettes et visages avant le retraitement : {detail}"},
   "dev.files.retrieve_failed": {"text": "erreur lors de la récupération du fichier : {detail}"},
   "dev.files.share_link_failed": {"text": "erreur lors de la création du lien de partage des fichiers : {detail}"},
   "dev.files.smart_search_downloading": {"text": "La recherche intelligente se prépare : l’appareil télécharge encore ce dont elle a besoin ({percent} %)"},

@@ -27,7 +27,7 @@ import (
 // version (DelFacesByHash, the orphan sweep) and when it is kept out of
 // Images (DelFacesByHashes), copied to an edit (CopyPeopleByHand), taken
 // off or moved by RemoveFromPerson, moved by MergePeople, gone with
-// DeletePerson and a fresh Reprocess (WipeTagsAndFaces). A face of the
+// DeletePerson, and kept by a Reprocess, as faces are. A face of the
 // person stored in the content takes the row's place (AddFace, CopyFaces
 // and the moves, dropByHandUnderFaces), so a person is in a content once;
 // an unnamed person keeps living while a row of theirs does.

@@ -5564,9 +5564,12 @@ public nonisolated struct Msg_SetFavourite: Sendable {
 }
 
 /// StartReprocess kicks off issue #73's full-library reprocess: every
-/// image/video already uploaded gets its tags and faces recalculated from
-/// scratch (existing file_tags/faces/people are wiped first - see
-/// dao.WipeTagsAndFaces), run in the background using this connection's
+/// image/video already uploaded goes through the analysis again - its tags
+/// worked out again over the old ones, and faces looked for in the photos
+/// never looked at (face_scans) and matched to the people there are. Since
+/// release 186 nothing is deleted first: the people, their names and the
+/// owner's corrections stay (a run before it wiped every tag, face and
+/// person). Run in the background using this connection's
 /// already-authenticated session. Answered with the generic Ack the moment
 /// the run starts (or resumes/no-ops - see files_manager.Reprocess), not
 /// when it finishes; poll GetReprocessStatus for progress. Calling this
@@ -5579,9 +5582,9 @@ public nonisolated struct Msg_StartReprocess: Sendable {
 
   /// Normally a previously stopped/interrupted run (status "running" or
   /// "stopped") resumes from where it left off. force_restart says "no,
-  /// wipe everything and start over from the beginning anyway" - the
-  /// owner explicitly choosing a fresh run instead of continuing one
-  /// that's already partway done. Ignored while a run is actively active
+  /// start over from the beginning anyway" - the owner explicitly
+  /// choosing a fresh run instead of continuing one that's already partway
+  /// done. Ignored while a run is actively active
   /// in this process (cancel it first - see StopReprocess).
   public var forceRestart: Bool = false
 

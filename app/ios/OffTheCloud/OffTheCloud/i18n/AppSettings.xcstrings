@@ -6208,43 +6208,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jedes Foto und Video in deiner Mediathek neu verarbeiten? Dabei werden alle vorhandenen Tags und erkannten Personen gelöscht und von Grund auf neu erstellt. Das kann eine Weile dauern und nicht rückgängig gemacht werden."
+            "value" : "Jedes Foto und Video in deiner Mediathek neu verarbeiten? Die Bilderkennung läuft für alle erneut, und in den Fotos, die noch nie durchsucht wurden, wird nach Gesichtern gesucht. Deine Personen, ihre Namen und deine Korrekturen bleiben erhalten. Das kann eine Weile dauern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reprocess every photo and video in your library? This deletes all existing tags and recognized people and rebuilds them from scratch. It can take a while and can't be undone."
+            "value" : "Reprocess every photo and video in your library? Tagging runs again on all of them, and faces are looked for in the photos that were never scanned. Your people, their names and your corrections are kept. It can take a while."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Reprocesar todas las fotos y vídeos de tu biblioteca? Se eliminarán todas las etiquetas y personas reconocidas existentes y se volverán a generar desde cero. Puede tardar un rato y no se puede deshacer."
+            "value" : "¿Reprocesar todas las fotos y vídeos de tu biblioteca? El etiquetado se vuelve a ejecutar en todos ellos, y se buscan caras en las fotos que nunca se analizaron. Se conservan las personas, sus nombres y tus correcciones. Puede tardar un rato."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retraiter toutes les photos et vidéos de votre bibliothèque ? Cette opération supprime toutes les étiquettes et personnes reconnues existantes, puis les reconstruit de zéro. Elle peut prendre un moment et est irréversible."
+            "value" : "Retraiter toutes les photos et vidéos de votre bibliothèque ? L’étiquetage est relancé sur toutes, et les visages sont recherchés dans les photos jamais analysées. Les personnes, leurs noms et vos corrections sont conservés. Cela peut prendre un moment."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rielaborare ogni foto e video della tua libreria? L’operazione elimina tutte le etichette e le persone riconosciute esistenti e le ricostruisce da zero. Può richiedere un po’ di tempo e non può essere annullata."
+            "value" : "Rielaborare ogni foto e video della tua libreria? L’etichettatura viene eseguita di nuovo su tutti, e i volti vengono cercati nelle foto mai analizzate. Le persone, i loro nomi e le tue correzioni vengono mantenuti. Può richiedere un po’ di tempo."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elke foto en video in je bibliotheek opnieuw verwerken? Hiermee worden alle bestaande tags en herkende personen verwijderd en vanaf nul opnieuw opgebouwd. Dit kan even duren en kan niet ongedaan worden gemaakt."
+            "value" : "Elke foto en video in je bibliotheek opnieuw verwerken? De beeldherkenning wordt op alles opnieuw uitgevoerd, en er wordt naar gezichten gezocht op de foto’s die nog nooit zijn gescand. Je personen, hun namen en je correcties blijven behouden. Dit kan even duren."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reprocessar todas as fotos e vídeos da tua biblioteca? Isto elimina todas as etiquetas e pessoas reconhecidas existentes e volta a criá-las do zero. Pode demorar algum tempo, e esta ação não pode ser anulada."
+            "value" : "Reprocessar todas as fotos e vídeos da tua biblioteca? A etiquetagem volta a ser executada em todos, e são procurados rostos nas fotos que nunca foram analisadas. As pessoas, os seus nomes e as tuas correções são mantidos. Pode demorar algum tempo."
           }
         }
       }
@@ -6503,43 +6503,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Führt die Bilderkennung und die Gesichtserkennung für jedes Foto und Video in deiner Mediathek erneut aus – nützlich nach einer Korrektur der Erkennung oder einem Update des Modells. Dabei werden zuerst die vorhandenen Tags und erkannten Personen gelöscht und von Grund auf neu erstellt."
+            "value" : "Führt die Bilderkennung für jedes Foto und Video in deiner Mediathek erneut aus und sucht bei eingeschalteter Gesichtserkennung nach Gesichtern in den Fotos, die noch nie durchsucht wurden. Deine Personen, ihre Namen und deine Korrekturen bleiben erhalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Re-run tagging and face detection on every photo and video already in your library — useful after a detection fix or model update. This clears existing tags and recognized people first and rebuilds them from scratch."
+            "value" : "Re-run tagging on every photo and video already in your library and, with Face Recognition on, look for faces in the photos that were never scanned. Your people, their names and your corrections are kept."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuelve a ejecutar el etiquetado y la detección de caras en todas las fotos y vídeos que ya hay en tu biblioteca: útil después de una corrección de la detección o de una actualización del modelo. Primero borra las etiquetas y personas reconocidas existentes y luego las vuelve a generar desde cero."
+            "value" : "Vuelve a ejecutar el etiquetado en todas las fotos y vídeos que ya hay en tu biblioteca y, con el reconocimiento facial activado, busca caras en las fotos que nunca se analizaron. Se conservan las personas, sus nombres y tus correcciones."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relancer l’étiquetage et la détection des visages sur toutes les photos et vidéos déjà présentes dans votre bibliothèque : utile après une correction de la détection ou une mise à jour du modèle. Les étiquettes et personnes reconnues existantes sont d’abord effacées, puis reconstruites de zéro."
+            "value" : "Relancer l’étiquetage sur toutes les photos et vidéos déjà présentes dans votre bibliothèque et, si la reconnaissance faciale est activée, rechercher les visages dans les photos jamais analysées. Les personnes, leurs noms et vos corrections sont conservés."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esegue di nuovo l’etichettatura e il rilevamento dei volti su ogni foto e video già presente nella tua libreria: utile dopo una correzione del rilevamento o un aggiornamento del modello. Prima elimina le etichette e le persone riconosciute esistenti, poi le ricostruisce da zero."
+            "value" : "Esegue di nuovo l’etichettatura su ogni foto e video già presente nella tua libreria e, con il riconoscimento facciale attivo, cerca i volti nelle foto mai analizzate. Le persone, i loro nomi e le tue correzioni vengono mantenuti."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voert beeldherkenning en gezichtsdetectie opnieuw uit op elke foto en video die al in je bibliotheek staat: handig na een verbetering van de detectie of een update van het model. Hiermee worden eerst de bestaande tags en herkende personen gewist, waarna ze vanaf nul opnieuw worden opgebouwd."
+            "value" : "Voert beeldherkenning opnieuw uit op elke foto en video die al in je bibliotheek staat en zoekt, als gezichtsherkenning aanstaat, naar gezichten op de foto’s die nog nooit zijn gescand. Je personen, hun namen en je correcties blijven behouden."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volta a executar a etiquetagem e a deteção de rostos em todas as fotos e vídeos que já estão na tua biblioteca: útil depois de uma correção na deteção ou de uma atualização do modelo. Primeiro, isto elimina as etiquetas e as pessoas reconhecidas existentes e depois volta a criá-las do zero."
+            "value" : "Volta a executar a etiquetagem em todas as fotos e vídeos que já estão na tua biblioteca e, com o reconhecimento facial ativo, procura rostos nas fotos que nunca foram analisadas. As pessoas, os seus nomes e as tuas correções são mantidos."
           }
         }
       }

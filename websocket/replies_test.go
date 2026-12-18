@@ -163,7 +163,6 @@ var headEnglish = []struct {
 	{"dev.files.reprocess_read_failed", i18n.DevFilesReprocessReadFailed("boom"), fmt.Sprintf("reading reprocess state: %v", "boom")},
 	{"dev.files.reprocess_resume_failed", i18n.DevFilesReprocessResumeFailed("boom"), fmt.Sprintf("resuming reprocess: %v", "boom")},
 	{"dev.files.reprocess_start_failed", i18n.DevFilesReprocessStartFailed("boom"), fmt.Sprintf("starting reprocess: %v", "boom")},
-	{"dev.files.reprocess_wipe_failed", i18n.DevFilesReprocessWipeFailed("boom"), fmt.Sprintf("wiping tags/faces before reprocess: %v", "boom")},
 	{"dev.files.retrieve_failed", i18n.DevFilesRetrieveFailed("boom"), fmt.Sprintf("error trying to retrieve file: %s", "boom")},
 	{"dev.files.share_link_failed", i18n.DevFilesShareLinkFailed("boom"), fmt.Sprintf("error creating files share link: %s", "boom")},
 	{"dev.files.storage_full", i18n.DevFilesStorageFull(3_400_000_000, 1_200_000_000), "not enough space on the device: this needs 3.4 GB, and only 1.2 GB is left"},

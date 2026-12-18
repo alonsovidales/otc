@@ -107,14 +107,14 @@
     "arg": "count"
   },
   "web.settings.reprocess.confirm": "Retraiter",
-  "web.settings.reprocess.confirm_restart": "Retraiter toutes les photos et vidéos de votre bibliothèque ? Cette opération supprime toutes les étiquettes et personnes reconnues existantes, puis les reconstruit de zéro. Elle peut prendre un moment et est irréversible.",
+  "web.settings.reprocess.confirm_restart": "Retraiter toutes les photos et vidéos de votre bibliothèque ? L’étiquetage est relancé sur toutes, et les visages sont recherchés dans les photos jamais analysées. Les personnes, leurs noms et vos corrections sont conservés. Cela peut prendre un moment.",
   "web.settings.reprocess.confirm_resume": "Reprendre le retraitement là où il s’était arrêté ? Cela peut prendre un moment.",
   "web.settings.reprocess.failed": {
     "one": "La dernière exécution a échoué après {count} fichier : réessayez.",
     "other": "La dernière exécution a échoué après {count} fichiers : réessayez.",
     "arg": "count"
   },
-  "web.settings.reprocess.hint": "Relancer l’étiquetage et la détection des visages sur toutes les photos et vidéos déjà présentes dans votre bibliothèque : utile après une correction de la détection ou une mise à jour du modèle. Les étiquettes et personnes reconnues existantes sont d’abord effacées, puis reconstruites de zéro.",
+  "web.settings.reprocess.hint": "Relancer l’étiquetage sur toutes les photos et vidéos déjà présentes dans votre bibliothèque et, si la reconnaissance faciale est activée, rechercher les visages dans les photos jamais analysées. Les personnes, leurs noms et vos corrections sont conservés.",
   "web.settings.reprocess.progress": "Retraitement… {percent} ({processed} / {total})",
   "web.settings.reprocess.resume": "Reprendre",
   "web.settings.reprocess.resume_all": "Reprendre le retraitement",

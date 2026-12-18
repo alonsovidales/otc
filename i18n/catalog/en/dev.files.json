@@ -87,7 +87,6 @@
   "dev.files.reprocess_read_failed": {"text": "reading reprocess state: {detail}", "args": [["detail", "text"]]},
   "dev.files.reprocess_resume_failed": {"text": "resuming reprocess: {detail}", "args": [["detail", "text"]]},
   "dev.files.reprocess_start_failed": {"text": "starting reprocess: {detail}", "args": [["detail", "text"]]},
-  "dev.files.reprocess_wipe_failed": {"text": "wiping tags/faces before reprocess: {detail}", "args": [["detail", "text"]]},
   "dev.files.retrieve_failed": {"text": "error trying to retrieve file: {detail}", "args": [["detail", "text"]]},
   "dev.files.share_link_failed": {"text": "error creating files share link: {detail}", "args": [["detail", "text"]]},
   "dev.files.smart_search_downloading": {"text": "Smart search is getting ready: the device is still downloading what it needs ({percent}%)", "args": [["percent", "int"]]},

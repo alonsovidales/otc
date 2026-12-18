@@ -1659,6 +1659,11 @@ SQL
     mysql "$db" <<'SQL'
     CREATE TABLE IF NOT EXISTS photo_notes (`hash` VARCHAR(64) NOT NULL, `note` BLOB NOT NULL, `modified` DATETIME NOT NULL, PRIMARY KEY (`hash`)) ENGINE=InnoDB;
 SQL
+    # Release 186 (updates/186.sh): the photos looked at for faces, so a
+    # Reprocess looks only at the others (see db.sql's face_scans).
+    mysql "$db" <<'SQL'
+    CREATE TABLE IF NOT EXISTS face_scans (`hash` VARCHAR(64) NOT NULL, `made` DATETIME NOT NULL, PRIMARY KEY (`hash`)) ENGINE=InnoDB;
+SQL
 }
 
 apply_schema_migrations otc

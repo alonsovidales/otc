@@ -353,10 +353,6 @@
     "text": "avvio della rielaborazione: {detail}",
     "en": "starting reprocess: {detail}"
   },
-  "dev.files.reprocess_wipe_failed": {
-    "text": "rimozione di etichette e volti prima della rielaborazione: {detail}",
-    "en": "wiping tags/faces before reprocess: {detail}"
-  },
   "dev.files.retrieve_failed": {
     "text": "errore durante il recupero del file: {detail}",
     "en": "error trying to retrieve file: {detail}"

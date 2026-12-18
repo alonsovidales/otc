@@ -2569,10 +2569,21 @@ start takes its file.
   against at most 20 decrypted *reference* embeddings per person cached in memory -
   `files_manager/face_refs.go`; at 20 an outlier isn't added and the most redundant reference is
   dropped, so the set stays varied; the cover medoid is over the references;
-  `InvalidateFaceRefs` after Reprocess, person delete/merge) issue #52's "People" search: detects faces (YuNet) and embeds them (SFace)
+  `InvalidateFaceRefs` after a person delete/merge) issue #52's "People" search: detects faces (YuNet) and embeds them (SFace)
   via `gocv`, humans only. `files_manager.processFaces` (called from the slow processing lane) gates this on `settings.face_recognition_enabled` (off unless the owner turns it on - in Settings or the setup wizard; release 43 made the column default 0 again, issue #178, since faces are biometric data) checked *at upload
   time* - enabling it later never retroactively processes anything already in the library, by
-  design (see the `faces` table's doc comment in `db.sql`). Requires CGO + a real OpenCV install at
+  design (see the `faces` table's doc comment in `db.sql`); the owner asks for that with Reprocess
+  Media. A content's faces are looked for once (release 186, `dao.FacesLookedFor`): a person's face
+  found in it (`HashHasFaces`), or a `face_scans` row - written by `processFaces` when nothing was
+  found or every face was stored, and by `DeletePerson` for the photos of the person deleted, so
+  nobody deleted is found again; it goes with the content (`dropFacesOfHash`) and when it is kept
+  out of Images (`forgetFaceScans`), and a database without the table looks at a photo with no face,
+  as before. Reprocess Media deletes nothing (release 186; it wiped every tag, face and person,
+  issue #73's "strip all the pre-existing data", which lost a user's names and corrections - a
+  Hackster user's, 2026-12-18): the tags are worked out again over the old ones (`AddTags` upserts),
+  faces are looked for only in the photos never looked at and matched to the people there are, and
+  the people, their names, covers, "Not this person"/"Someone else…", merges and people added by hand
+  stay; its confirmation is no longer red in any app. Requires CGO + a real OpenCV install at
   build time (see Build section); optional at runtime like APNs - a device with `[faces]`
   unconfigured just has the feature unavailable, nothing else affected. On Linux each model is
   probed first (`model_probe_linux.cpp`), so a bad or empty model leaves faces off instead of
@@ -2585,8 +2596,8 @@ start takes its file.
   `to_person_id`, or to no one - `faces.person_id` `""`. No one's faces are counted, shown as a cover,
   searched by (`SearchMedia`'s `<> ''`) or matched through by nobody (`ListFaceEmbeddings` skips them,
   `faceRefs.add` and `matchOrNewPerson` never take `""`), yet the row keeps `HashHasFaces` true, so the
-  photo isn't analysed again; they go with their content like any face, and a Reprocess finds every
-  face afresh. `dao.RemoveFromPerson` is one transaction (the target locked `for update`, gone ->
+  photo isn't analysed again; they go with their content like any face, and a Reprocess keeps them.
+  `dao.RemoveFromPerson` is one transaction (the target locked `for update`, gone ->
   `ErrNoSuchPerson` -> `dev.files.person_gone`): covers among the moved faces are cleared and an
   unnamed source left with no face is deleted (a named one stays); `filesmanager.RemoveFromPerson`
   (under `faceRefsMu`) then rebuilds both people's references from their own faces, works their

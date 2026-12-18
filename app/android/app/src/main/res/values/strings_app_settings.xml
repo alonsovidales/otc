@@ -131,13 +131,13 @@
         <item quantity="one">Last run completed — %1$s file(s) processed.</item>
         <item quantity="other">Last run completed — %1$s file(s) processed.</item>
     </plurals>
-    <string name="app_settings_reprocess_confirm_restart">Reprocess every photo and video in your library? This deletes all existing tags and recognized people and rebuilds them from scratch. It can take a while and can\'t be undone.</string>
+    <string name="app_settings_reprocess_confirm_restart">Reprocess every photo and video in your library? Tagging runs again on all of them, and faces are looked for in the photos that were never scanned. Your people, their names and your corrections are kept. It can take a while.</string>
     <string name="app_settings_reprocess_confirm_resume">Resume reprocessing where it left off? It can take a while.</string>
     <plurals name="app_settings_reprocess_failed">
         <item quantity="one">Last run failed after %1$s file(s) — try again.</item>
         <item quantity="other">Last run failed after %1$s file(s) — try again.</item>
     </plurals>
-    <string name="app_settings_reprocess_footer">Re-run tagging and face detection on every photo and video already in your library — useful after a detection fix or model update. This clears existing tags and recognized people first and rebuilds them from scratch.</string>
+    <string name="app_settings_reprocess_footer">Re-run tagging on every photo and video already in your library and, with Face Recognition on, look for faces in the photos that were never scanned. Your people, their names and your corrections are kept.</string>
     <string name="app_settings_reprocess_restart_button">Reprocess</string>
     <string name="app_settings_reprocess_resume">Resume Reprocessing</string>
     <string name="app_settings_reprocess_resume_button">Resume</string>

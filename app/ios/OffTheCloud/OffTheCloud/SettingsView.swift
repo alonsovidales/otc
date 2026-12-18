@@ -973,7 +973,9 @@ struct SettingsView: View {
             ),
             titleVisibility: .visible
         ) {
-            Button(device.reprocessConfirmAction == .resume ? S.appSettingsReprocessResumeButton : S.appSettingsReprocessRestartButton, role: .destructive) {
+            // Nothing is deleted (release 186): the people, their names and
+            // the corrections stay, so neither is destructive.
+            Button(device.reprocessConfirmAction == .resume ? S.appSettingsReprocessResumeButton : S.appSettingsReprocessRestartButton) {
                 Task { await device.startReprocess(forceRestart: device.reprocessConfirmAction == .restart) }
             }
             Button(S.commonCancel, role: .cancel) {}

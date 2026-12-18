@@ -523,16 +523,16 @@
   },
   "web.settings.reprocess.confirm": {
     "text": "Reprocess",
-    "note": "Button in the dialog that confirms reprocessing the whole library (deleting existing tags and recognized people first), in Settings > Reprocess Media.",
+    "note": "Button in the dialog that confirms reprocessing the whole library, in Settings > Reprocess Media.",
     "max": 16,
     "review": "required",
     "reviewed": "shipped 2026-10-11 #3e9f3126"
   },
   "web.settings.reprocess.confirm_restart": {
-    "text": "Reprocess every photo and video in your library? This deletes all existing tags and recognized people and rebuilds them from scratch. It can take a while and can't be undone.",
+    "text": "Reprocess every photo and video in your library? Tagging runs again on all of them, and faces are looked for in the photos that were never scanned. Your people, their names and your corrections are kept. It can take a while.",
     "note": "Question in the dialog after Reprocess All Media or Start Over in Settings > Reprocess Media. Its buttons are Cancel and Reprocess.",
     "review": "required",
-    "reviewed": "shipped 2026-10-11 #efed027f"
+    "reviewed": "claude-backtranslation 2026-12-18 #5302e9be"
   },
   "web.settings.reprocess.confirm_resume": {
     "text": "Resume reprocessing where it left off? It can take a while.",
@@ -547,10 +547,10 @@
     "note": "Error in Settings > Reprocess Media when the last run stopped with an error. {count} is how many files it processed before."
   },
   "web.settings.reprocess.hint": {
-    "text": "Re-run tagging and face detection on every photo and video already in your library — useful after a detection fix or model update. This clears existing tags and recognized people first and rebuilds them from scratch.",
-    "note": "Explanation under the Reprocess Media heading in Settings.",
+    "text": "Re-run tagging on every photo and video already in your library and, with Face Recognition on, look for faces in the photos that were never scanned. Your people, their names and your corrections are kept.",
+    "note": "Explanation under the Reprocess Media heading in Settings. Face Recognition is the name of the switch further up (web.settings.faces.title): use the same words.",
     "review": "required",
-    "reviewed": "shipped 2026-10-11 #d96e7c95"
+    "reviewed": "claude-backtranslation 2026-12-18 #767357fd"
   },
   "web.settings.reprocess.progress": {
     "text": "Reprocessing… {percent} ({processed} / {total})",
@@ -573,7 +573,7 @@
   },
   "web.settings.reprocess.start_over": {
     "text": "Start Over",
-    "note": "Button in Settings > Reprocess Media, after a run was cancelled: starts again from the beginning, clearing tags and people first (asks first).",
+    "note": "Button in Settings > Reprocess Media, after a run was cancelled: starts again from the beginning instead of continuing (asks first).",
     "max": 24
   },
   "web.settings.reprocess.stop_failed": {

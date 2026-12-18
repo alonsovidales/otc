@@ -139,14 +139,14 @@
         <item quantity="many">Última execução concluída: %1$s ficheiros processados.</item>
         <item quantity="other">Última execução concluída: %1$s ficheiros processados.</item>
     </plurals>
-    <string name="app_settings_reprocess_confirm_restart">Reprocessar todas as fotos e vídeos da tua biblioteca? Isto elimina todas as etiquetas e pessoas reconhecidas existentes e volta a criá-las do zero. Pode demorar algum tempo, e esta ação não pode ser anulada.</string>
+    <string name="app_settings_reprocess_confirm_restart">Reprocessar todas as fotos e vídeos da tua biblioteca? A etiquetagem volta a ser executada em todos, e são procurados rostos nas fotos que nunca foram analisadas. As pessoas, os seus nomes e as tuas correções são mantidos. Pode demorar algum tempo.</string>
     <string name="app_settings_reprocess_confirm_resume">Retomar o reprocessamento onde parou? Pode demorar algum tempo.</string>
     <plurals name="app_settings_reprocess_failed">
         <item quantity="one">A última execução falhou depois de %1$s ficheiro: tenta novamente.</item>
         <item quantity="many">A última execução falhou depois de %1$s ficheiros: tenta novamente.</item>
         <item quantity="other">A última execução falhou depois de %1$s ficheiros: tenta novamente.</item>
     </plurals>
-    <string name="app_settings_reprocess_footer">Volta a executar a etiquetagem e a deteção de rostos em todas as fotos e vídeos que já estão na tua biblioteca: útil depois de uma correção na deteção ou de uma atualização do modelo. Primeiro, isto elimina as etiquetas e as pessoas reconhecidas existentes e depois volta a criá-las do zero.</string>
+    <string name="app_settings_reprocess_footer">Volta a executar a etiquetagem em todas as fotos e vídeos que já estão na tua biblioteca e, com o reconhecimento facial ativo, procura rostos nas fotos que nunca foram analisadas. As pessoas, os seus nomes e as tuas correções são mantidos.</string>
     <string name="app_settings_reprocess_restart_button">Reprocessar</string>
     <string name="app_settings_reprocess_resume">Retomar reprocessamento</string>
     <string name="app_settings_reprocess_resume_button">Retomar</string>

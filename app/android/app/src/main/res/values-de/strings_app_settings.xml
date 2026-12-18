@@ -132,13 +132,13 @@
         <item quantity="one">Letzter Durchlauf abgeschlossen – %1$s Datei verarbeitet.</item>
         <item quantity="other">Letzter Durchlauf abgeschlossen – %1$s Dateien verarbeitet.</item>
     </plurals>
-    <string name="app_settings_reprocess_confirm_restart">Jedes Foto und Video in deiner Mediathek neu verarbeiten? Dabei werden alle vorhandenen Tags und erkannten Personen gelöscht und von Grund auf neu erstellt. Das kann eine Weile dauern und nicht rückgängig gemacht werden.</string>
+    <string name="app_settings_reprocess_confirm_restart">Jedes Foto und Video in deiner Mediathek neu verarbeiten? Die Bilderkennung läuft für alle erneut, und in den Fotos, die noch nie durchsucht wurden, wird nach Gesichtern gesucht. Deine Personen, ihre Namen und deine Korrekturen bleiben erhalten. Das kann eine Weile dauern.</string>
     <string name="app_settings_reprocess_confirm_resume">Die Neuverarbeitung dort fortsetzen, wo sie aufgehört hat? Das kann eine Weile dauern.</string>
     <plurals name="app_settings_reprocess_failed">
         <item quantity="one">Letzter Durchlauf nach %1$s Datei fehlgeschlagen – versuche es erneut.</item>
         <item quantity="other">Letzter Durchlauf nach %1$s Dateien fehlgeschlagen – versuche es erneut.</item>
     </plurals>
-    <string name="app_settings_reprocess_footer">Führt die Bilderkennung und die Gesichtserkennung für jedes Foto und Video in deiner Mediathek erneut aus – nützlich nach einer Korrektur der Erkennung oder einem Update des Modells. Dabei werden zuerst die vorhandenen Tags und erkannten Personen gelöscht und von Grund auf neu erstellt.</string>
+    <string name="app_settings_reprocess_footer">Führt die Bilderkennung für jedes Foto und Video in deiner Mediathek erneut aus und sucht bei eingeschalteter Gesichtserkennung nach Gesichtern in den Fotos, die noch nie durchsucht wurden. Deine Personen, ihre Namen und deine Korrekturen bleiben erhalten.</string>
     <string name="app_settings_reprocess_restart_button">Neu verarbeiten</string>
     <string name="app_settings_reprocess_resume">Neuverarbeitung fortsetzen</string>
     <string name="app_settings_reprocess_resume_button">Fortsetzen</string>

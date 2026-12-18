@@ -926,7 +926,9 @@ fun SettingsView(secrets: SecretsStore) {
         AlertDialog(
             onDismissRequest = { device.setReprocessConfirm(null) },
             text = { Text((if (resume) S.appSettingsReprocessConfirmResume() else S.appSettingsReprocessConfirmRestart()).resolve()) },
-            confirmButton = { TextButton(onClick = { scope.launch { device.startReprocess(forceRestart = !resume) } }) { Text((if (resume) S.appSettingsReprocessResumeButton() else S.appSettingsReprocessRestartButton()).resolve(), color = MaterialTheme.colorScheme.error) } },
+            // Nothing is deleted (release 186): the people, their names and
+            // the corrections stay, so neither is in red.
+            confirmButton = { TextButton(onClick = { scope.launch { device.startReprocess(forceRestart = !resume) } }) { Text((if (resume) S.appSettingsReprocessResumeButton() else S.appSettingsReprocessRestartButton()).resolve()) } },
             dismissButton = { TextButton(onClick = { device.setReprocessConfirm(null) }) { Text(S.commonCancel().resolve()) } },
         )
     }

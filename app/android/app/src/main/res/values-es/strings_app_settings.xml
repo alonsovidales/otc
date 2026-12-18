@@ -139,14 +139,14 @@
         <item quantity="many">Última ejecución completada: %1$s archivos procesados.</item>
         <item quantity="other">Última ejecución completada: %1$s archivos procesados.</item>
     </plurals>
-    <string name="app_settings_reprocess_confirm_restart">¿Reprocesar todas las fotos y vídeos de tu biblioteca? Se eliminarán todas las etiquetas y personas reconocidas existentes y se volverán a generar desde cero. Puede tardar un rato y no se puede deshacer.</string>
+    <string name="app_settings_reprocess_confirm_restart">¿Reprocesar todas las fotos y vídeos de tu biblioteca? El etiquetado se vuelve a ejecutar en todos ellos, y se buscan caras en las fotos que nunca se analizaron. Se conservan las personas, sus nombres y tus correcciones. Puede tardar un rato.</string>
     <string name="app_settings_reprocess_confirm_resume">¿Reanudar el reprocesamiento donde se quedó? Puede tardar un rato.</string>
     <plurals name="app_settings_reprocess_failed">
         <item quantity="one">La última ejecución ha fallado después de %1$s archivo: vuelve a intentarlo.</item>
         <item quantity="many">La última ejecución ha fallado después de %1$s archivos: vuelve a intentarlo.</item>
         <item quantity="other">La última ejecución ha fallado después de %1$s archivos: vuelve a intentarlo.</item>
     </plurals>
-    <string name="app_settings_reprocess_footer">Vuelve a ejecutar el etiquetado y la detección de caras en todas las fotos y vídeos que ya hay en tu biblioteca: útil después de una corrección de la detección o de una actualización del modelo. Primero borra las etiquetas y personas reconocidas existentes y luego las vuelve a generar desde cero.</string>
+    <string name="app_settings_reprocess_footer">Vuelve a ejecutar el etiquetado en todas las fotos y vídeos que ya hay en tu biblioteca y, con el reconocimiento facial activado, busca caras en las fotos que nunca se analizaron. Se conservan las personas, sus nombres y tus correcciones.</string>
     <string name="app_settings_reprocess_restart_button">Reprocesar</string>
     <string name="app_settings_reprocess_resume">Reanudar reprocesamiento</string>
     <string name="app_settings_reprocess_resume_button">Reanudar</string>

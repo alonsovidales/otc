@@ -107,14 +107,14 @@
     "arg": "count"
   },
   "web.settings.reprocess.confirm": "Neu verarbeiten",
-  "web.settings.reprocess.confirm_restart": "Jedes Foto und Video in deiner Mediathek neu verarbeiten? Dabei werden alle vorhandenen Tags und erkannten Personen gelöscht und von Grund auf neu erstellt. Das kann eine Weile dauern und nicht rückgängig gemacht werden.",
+  "web.settings.reprocess.confirm_restart": "Jedes Foto und Video in deiner Mediathek neu verarbeiten? Die Bilderkennung läuft für alle erneut, und in den Fotos, die noch nie durchsucht wurden, wird nach Gesichtern gesucht. Deine Personen, ihre Namen und deine Korrekturen bleiben erhalten. Das kann eine Weile dauern.",
   "web.settings.reprocess.confirm_resume": "Die Neuverarbeitung dort fortsetzen, wo sie aufgehört hat? Das kann eine Weile dauern.",
   "web.settings.reprocess.failed": {
     "one": "Letzter Durchlauf nach {count} Datei fehlgeschlagen – versuche es erneut.",
     "other": "Letzter Durchlauf nach {count} Dateien fehlgeschlagen – versuche es erneut.",
     "arg": "count"
   },
-  "web.settings.reprocess.hint": "Führt die Bilderkennung und die Gesichtserkennung für jedes Foto und Video in deiner Mediathek erneut aus – nützlich nach einer Korrektur der Erkennung oder einem Update des Modells. Dabei werden zuerst die vorhandenen Tags und erkannten Personen gelöscht und von Grund auf neu erstellt.",
+  "web.settings.reprocess.hint": "Führt die Bilderkennung für jedes Foto und Video in deiner Mediathek erneut aus und sucht bei eingeschalteter Gesichtserkennung nach Gesichtern in den Fotos, die noch nie durchsucht wurden. Deine Personen, ihre Namen und deine Korrekturen bleiben erhalten.",
   "web.settings.reprocess.progress": "Wird neu verarbeitet… {percent} ({processed} / {total})",
   "web.settings.reprocess.resume": "Fortsetzen",
   "web.settings.reprocess.resume_all": "Neuverarbeitung fortsetzen",

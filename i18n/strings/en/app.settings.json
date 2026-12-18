@@ -599,10 +599,10 @@
     "note": "Settings > Reprocess Media after a run finished. {count} is the number of files processed."
   },
   "app.settings.reprocess.confirm_restart": {
-    "text": "Reprocess every photo and video in your library? This deletes all existing tags and recognized people and rebuilds them from scratch. It can take a while and can't be undone.",
+    "text": "Reprocess every photo and video in your library? Tagging runs again on all of them, and faces are looked for in the photos that were never scanned. Your people, their names and your corrections are kept. It can take a while.",
     "note": "Confirmation asked before starting Reprocess Media from the beginning. Buttons: Reprocess and Cancel.",
     "review": "required",
-    "reviewed": "shipped 2026-10-11 #efed027f"
+    "reviewed": "claude-backtranslation 2026-12-18 #5302e9be"
   },
   "app.settings.reprocess.confirm_resume": {
     "text": "Resume reprocessing where it left off? It can take a while.",
@@ -617,14 +617,14 @@
     "note": "Settings > Reprocess Media, in red, after a run failed. {count} is the number of files processed before it failed."
   },
   "app.settings.reprocess.footer": {
-    "text": "Re-run tagging and face detection on every photo and video already in your library — useful after a detection fix or model update. This clears existing tags and recognized people first and rebuilds them from scratch.",
-    "note": "Under Settings > Reprocess Media: what it does.",
+    "text": "Re-run tagging on every photo and video already in your library and, with Face Recognition on, look for faces in the photos that were never scanned. Your people, their names and your corrections are kept.",
+    "note": "Under Settings > Reprocess Media: what it does. Face Recognition is the name of the switch further up (app.settings.faces.title): use the same words.",
     "review": "required",
-    "reviewed": "shipped 2026-10-11 #d96e7c95"
+    "reviewed": "claude-backtranslation 2026-12-18 #767357fd"
   },
   "app.settings.reprocess.restart_button": {
     "text": "Reprocess",
-    "note": "Button (in red) of the confirmation app.settings.reprocess.confirm_restart: deletes the tags and people and starts again.",
+    "note": "Button of the confirmation app.settings.reprocess.confirm_restart: starts the run from the beginning.",
     "max": 20,
     "review": "required",
     "reviewed": "shipped 2026-10-11 #3e9f3126"

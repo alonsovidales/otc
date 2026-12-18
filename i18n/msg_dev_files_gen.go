@@ -444,11 +444,6 @@ func DevFilesReprocessStartFailed(detail string) Msg {
 	return Msg{Key: "dev.files.reprocess_start_failed", Args: map[string]any{"detail": detail}}
 }
 
-// DevFilesReprocessWipeFailed is dev.files.reprocess_wipe_failed: "wiping tags/faces before reprocess: {detail}".
-func DevFilesReprocessWipeFailed(detail string) Msg {
-	return Msg{Key: "dev.files.reprocess_wipe_failed", Args: map[string]any{"detail": detail}}
-}
-
 // DevFilesRetrieveFailed is dev.files.retrieve_failed: "error trying to retrieve file: {detail}".
 func DevFilesRetrieveFailed(detail string) Msg {
 	return Msg{Key: "dev.files.retrieve_failed", Args: map[string]any{"detail": detail}}

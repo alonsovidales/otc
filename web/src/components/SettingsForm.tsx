@@ -944,7 +944,8 @@ export default function SettingsForm({ onShowTour }: { onShowTour?: () => void }
       </section>
 
       {/* A dialog (ConfirmDialog): the focus in it and back, Escape and
-          Back its Cancel - starting over deletes every tag and person. */}
+          Back its Cancel. Nothing is deleted (release 186): the people,
+          their names and the corrections stay, so it isn't a danger. */}
       {reprocessConfirming && (
         <ConfirmDialog
           title={t("web.settings.reprocess.title")}
@@ -952,7 +953,7 @@ export default function SettingsForm({ onShowTour }: { onShowTour?: () => void }
             ? t("web.settings.reprocess.confirm_resume")
             : t("web.settings.reprocess.confirm_restart")}
           confirm={reprocessConfirming === "resume" ? t("web.settings.reprocess.resume") : t("web.settings.reprocess.confirm")}
-          tone={reprocessConfirming === "resume" ? "primary" : "danger"}
+          tone="primary"
           busyText={t("web.settings.general.starting")}
           onConfirm={async () => {
             // The dialog closes as it starts (on a demo device too, which
